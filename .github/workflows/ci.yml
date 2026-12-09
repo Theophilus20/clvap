@@ -27,6 +27,8 @@ jobs:
           cache: npm
           cache-dependency-path: contracts/package-lock.json
       - run: npm ci
+      # Compile first: Hardhat generates the contract types the deploy scripts are checked against.
+      - run: npm run build
       - run: npm run typecheck
       - run: npm test
 
