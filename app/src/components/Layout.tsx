@@ -27,20 +27,20 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const t = useT();
   useEffect(() => setMenu(false), [pathname]);
-  // Open menu: Escape closes it and the page behind it does not scroll.
+  // Open menu: Escape closes it and the page behind it does not scroll. The lock goes on <html>,
+  // not <body>: with html { overflow-x: clip }, overflow on <body> would make it a scroll container
+  // and the sticky header (with the close button) would jump back to the top of the page.
   useEffect(() => {
     if (!menu) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      root.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [menu]);
-  useEffect(() => {
-    document.body.style.overflow = menu ? "hidden" : "";
   }, [menu]);
 
   useEffect(() => {

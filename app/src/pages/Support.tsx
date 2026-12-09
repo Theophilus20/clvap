@@ -32,6 +32,14 @@ export function Support() {
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email);
   const valid = form.name.trim().length > 0 && emailOk && form.message.trim().length >= 20;
+  const msgShort = Math.max(0, 20 - form.message.trim().length);
+  // Say exactly why the button is disabled instead of leaving people guessing.
+  const missing = [
+    !form.name.trim() && t("your name"),
+    !emailOk && t("a valid email"),
+    msgShort > 0 && t("a message of at least 20 characters"),
+    check.state !== "verified" && t("the human check"),
+  ].filter(Boolean) as string[];
 
   // Proof-of-work bot check: starts quietly as soon as someone begins filling the form.
   const startCheck = async () => {
@@ -158,7 +166,9 @@ export function Support() {
                   <div className="field">
                     <div className="field-row">
                       <label htmlFor="s-msg">{t("Message")}</label>
-                      <span className="field-value faint">{form.message.length} / 5000</span>
+                      <span className="field-value faint" aria-live="polite">
+                        {msgShort > 1 ? t("{n} more characters needed", { n: msgShort }) : msgShort === 1 ? t("1 more character needed") : `${form.message.length} / 5000`}
+                      </span>
                     </div>
                     <textarea id="s-msg" className="input" rows={6} value={form.message} onChange={update("message")} maxLength={5000} required style={{ height: "auto", padding: 12, resize: "vertical", lineHeight: 1.55 }} placeholder={t("Describe the issue, what you expected, and any transaction hashes or addresses involved.")} />
                   </div>
@@ -181,6 +191,11 @@ export function Support() {
                     </button>
                     <span className="faint" style={{ fontSize: 12.5 }}>{t("We only use your email to reply to this request.")}</span>
                   </div>
+                  {missing.length > 0 && !sending && (
+                    <div className="muted" style={{ fontSize: 12.5, marginTop: -6 }} aria-live="polite">
+                      {t("Still needed:")} {missing.join(" · ")}
+                    </div>
+                  )}
                 </motion.form>
               )}
             </AnimatePresence>
