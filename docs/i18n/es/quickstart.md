@@ -48,10 +48,10 @@ El script despliega el núcleo de la C-Chain y tres módulos de acumulación de 
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` sirve el sitio y el endpoint `/api/support` protegido contra bots. Los tickets se envían por correo a la bandeja del equipo (Gmail por defecto, con una contraseña de aplicación) y también pueden ir a un webhook de Slack o Discord. La dirección del equipo se guarda solo en la configuración del servidor y nunca aparece en el sitio. En Vercel, el mismo endpoint se ejecuta como funciones serverless (consulta el README). Define `TURNSTILE_SECRET` y `VITE_TURNSTILE_SITE_KEY` para añadir Cloudflare Turnstile a la prueba de trabajo integrada.
+`server/serve.ts` sirve el sitio y el endpoint `/api/support` protegido contra bots. Los tickets se envían por correo a la bandeja del equipo (a través de Resend desde tu propio dominio, o cualquier servidor SMTP como Gmail) y también pueden ir a un webhook de Slack o Discord. La dirección del equipo se guarda solo en la configuración del servidor y nunca aparece en el sitio. En Vercel, el mismo endpoint se ejecuta como funciones serverless (consulta el README). Define `TURNSTILE_SECRET` y `VITE_TURNSTILE_SITE_KEY` para añadir Cloudflare Turnstile a la prueba de trabajo integrada.
 
 ## 5. Ensayar un despliegue en mainnet
 

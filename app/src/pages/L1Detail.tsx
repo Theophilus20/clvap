@@ -144,14 +144,14 @@ export function L1Detail() {
         </Card>
 
         <Card title={t("Recent contributions")} sub={t("Each row is one ICTT sendAndCall accepted by the receiver")}>
-          <div style={{ overflowX: "auto" }}>
+          <div className="desk-only" style={{ overflowX: "auto" }}>
             <table className="table">
               <thead>
                 <tr>
                   <th>{t("Nonce")}</th>
                   <th>{t("Amount")}</th>
-                  <th className="hide-sm">{t("Split")}</th>
-                  <th className="hide-sm">{t("Conversion digest")}</th>
+                  <th>{t("Split")}</th>
+                  <th>{t("Conversion digest")}</th>
                   <th className="r">USD</th>
                   <th className="r">{t("Age")}</th>
                 </tr>
@@ -161,12 +161,12 @@ export function L1Detail() {
                   <tr key={c.id}>
                     <td className="mono">{c.nonce}</td>
                     <td className="num" style={{ fontWeight: 580 }}>{fmtAvax(c.amount)} <span className="faint">AVAX</span></td>
-                    <td className="hide-sm">
+                    <td>
                       <div className="alloc" style={{ width: 80 }}>
                         {SINKS.map((s) => (c.amounts[s.key] > 0 ? <div key={s.key} style={{ flex: c.amounts[s.key], background: s.color }} /> : null))}
                       </div>
                     </td>
-                    <td className="mono faint hide-sm" style={{ fontSize: 12 }}>
+                    <td className="mono faint" style={{ fontSize: 12 }}>
                       {shortHex(c.digest, 10, 6)} · {t("{n} conv.", { n: c.conversions })}
                     </td>
                     <td className="r num muted">{fmtUsd(c.usd)}</td>
@@ -177,6 +177,36 @@ export function L1Detail() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="only-sm m-rows flush">
+            {l1.contributions.slice(0, 10).map((c) => (
+              <div key={c.id} className="m-row">
+                <div className="m-row-head">
+                  <div className="grow">
+                    <div className="num" style={{ fontWeight: 600 }}>{fmtAvax(c.amount)} <span className="faint">AVAX</span></div>
+                    <div className="faint mono" style={{ fontSize: 12 }}>{t("Nonce")} {c.nonce}</div>
+                  </div>
+                  <div className="m-row-value">
+                    <div className="num muted">{fmtUsd(c.usd)}</div>
+                    <div className="faint" style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5 }}><Clock size={12} />{timeAgo(c.at, ref)}</div>
+                  </div>
+                </div>
+                <div className="m-stats">
+                  <div className="m-stat wide">
+                    <span className="k">{t("Split")}</span>
+                    <span className="v">
+                      <span className="alloc" style={{ width: 110, display: "flex" }}>
+                        {SINKS.map((s) => (c.amounts[s.key] > 0 ? <span key={s.key} style={{ flex: c.amounts[s.key], background: s.color }} /> : null))}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="m-stat wide">
+                    <span className="k">{t("Conversion digest")}</span>
+                    <span className="v mono faint" style={{ fontSize: 12 }}>{shortHex(c.digest, 10, 6)} · {t("{n} conv.", { n: c.conversions })}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </Card>
       </div>

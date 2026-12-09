@@ -82,10 +82,10 @@ npx hardhat run scripts/deploy-local.ts --network localhost   # terminal 2
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` 同时提供网站和带人机验证的 `/api/support` 接口。工单会通过电子邮件发送到团队邮箱（默认使用 Gmail 和应用专用密码），也可以同时发送到 Slack 或 Discord 的 Webhook。团队邮箱地址只保存在服务器配置中，绝不会显示在网站上。在 Vercel 上，同一接口以无服务器函数运行（见 README）。设置 `TURNSTILE_SECRET` 和 `VITE_TURNSTILE_SITE_KEY`，即可在内置工作量证明之外再加上 Cloudflare Turnstile。
+`server/serve.ts` 同时提供网站和带人机验证的 `/api/support` 接口。工单会通过电子邮件发送到团队邮箱（通过 Resend 从你自己的域名发送，或使用 Gmail 等任意 SMTP 服务器），也可以同时发送到 Slack 或 Discord 的 Webhook。团队邮箱地址只保存在服务器配置中，绝不会显示在网站上。在 Vercel 上，同一接口以无服务器函数运行（见 README）。设置 `TURNSTILE_SECRET` 和 `VITE_TURNSTILE_SITE_KEY`，即可在内置工作量证明之外再加上 Cloudflare Turnstile。
 
 ## 5. 演练主网部署
 

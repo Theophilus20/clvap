@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import { foldForDots, glyph, SCRAMBLE } from "../lib/dotfont";
 
@@ -37,7 +37,27 @@ function HalftoneText({ text, dot = 4, pitch, color = "currentColor", accent, cl
   const p = pitch ?? dot * 1.45;
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const size = p * 7.4;
+  const base = p * 7.4;
+  // Shrink to fit the container (like the SVG variant), so long words in Cyrillic or CJK never
+  // push the page wider than the screen. Re-measured on resize and whenever the text changes.
+  const [size, setSize] = useState(base);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+    const fit = () => {
+      el.style.fontSize = `${base}px`;
+      const natural = el.scrollWidth;
+      const room = parent.clientWidth;
+      const next = natural > room && room > 0 ? Math.max(base * 0.35, (base * room) / natural) : base;
+      el.style.fontSize = `${next}px`;
+      setSize(next);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [base, text]);
   const cell = Math.max(2.2, dot * 0.62);
   const paint = (c: string) => ({
     backgroundImage: `radial-gradient(circle, ${c} ${cell * 0.36}px, transparent ${cell * 0.44}px)`,

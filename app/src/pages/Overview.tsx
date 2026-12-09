@@ -11,7 +11,7 @@ import { InView, Magnetic, ScrollWords } from "../components/Motion";
 import { AllocationBar, Avatar, Card, Segmented, Sparkline } from "../components/Primitives";
 import { useData, useNow } from "../lib/data";
 import { aggregateDaily, growth, standings, totals } from "../lib/derive";
-import { fmtAvax, fmtPct, fmtUsd, shortHex, timeAgo } from "../lib/format";
+import { fmtAvax, fmtPct, fmtUsd, shortHex, strategyOf, timeAgo } from "../lib/format";
 import { SINKS } from "../lib/types";
 import { useT } from "../lib/i18n";
 
@@ -255,16 +255,16 @@ function TopL1s({ rows }: { rows: ReturnType<typeof standings> }) {
   const t = useT();
   return (
     <Card style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }} title={t("Top contributors")} sub={t("Ranked by AVAX delivered over the last 30 days")} right={<Link to="/leaderboard" className="btn btn-ghost btn-sm">{t("Full leaderboard")} <ArrowRight size={14} /></Link>}>
-      <div className="table-wrap">
+      <div className="table-wrap desk-only">
       <table className="table">
         <thead>
           <tr>
             <th style={{ width: 44 }}>#</th>
             <th>L1</th>
-            <th className="hide-sm">{t("Strategy")}</th>
+            <th>{t("Strategy")}</th>
             <th className="r">{t("30d AVAX")}</th>
-            <th className="r hide-sm">{t("Share")}</th>
-            <th className="r hide-md">{t("12w")}</th>
+            <th className="r">{t("Share")}</th>
+            <th className="r">{t("12w")}</th>
           </tr>
         </thead>
         <tbody>
@@ -280,19 +280,48 @@ function TopL1s({ rows }: { rows: ReturnType<typeof standings> }) {
                   </div>
                 </div>
               </td>
-              <td className="hide-sm"><AllocationBar split={r.l1.split} width={96} /></td>
+              <td><AllocationBar split={r.l1.split} width={96} /></td>
               <td className="r num" style={{ fontWeight: 560 }}>{fmtAvax(r.window, 0)}</td>
-              <td className="r hide-sm">
+              <td className="r">
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                   <span className="num muted" style={{ fontSize: 12.5 }}>{fmtPct(r.share)}</span>
                   <div className="share-bar"><div style={{ width: `${(r.share / rows[0].share) * 100}%` }} /></div>
                 </div>
               </td>
-              <td className="r hide-md"><Sparkline data={r.trend} width={84} height={24} /></td>
+              <td className="r"><Sparkline data={r.trend} width={84} height={24} /></td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
+      <div className="only-sm m-rows flush">
+        {rows.map((r) => (
+          <Link key={r.l1.id} to={`/l1/${r.l1.id}`} className="m-row">
+            <div className="m-row-head">
+              <span className={`rank ${r.rank <= 3 ? "top" : ""}`}>{r.rank}</span>
+              <Avatar name={r.l1.name} hue={r.l1.hue} />
+              <div className="grow">
+                <div style={{ fontWeight: 560 }}>{r.l1.name}</div>
+                <div className="faint" style={{ fontSize: 12 }}>{t(r.l1.category)} · {t("{n}% rate", { n: (r.l1.rateBps / 100).toFixed(0) })}</div>
+              </div>
+              <div className="m-row-value">
+                <div className="num" style={{ fontWeight: 600 }}>{fmtAvax(r.window, 0)}</div>
+                <div className="faint" style={{ fontSize: 11.5 }}>{t("30d AVAX")}</div>
+              </div>
+            </div>
+            <div className="m-stats">
+              <div className="m-stat">
+                <span className="k">{t("Share")}</span>
+                <span className="v"><span className="num">{fmtPct(r.share)}</span><span className="share-bar"><span style={{ display: "block", height: "100%", width: `${(r.share / rows[0].share) * 100}%` }} /></span></span>
+              </div>
+              <div className="m-stat">
+                <span className="k">{t("Strategy")}</span>
+                <span className="v"><AllocationBar split={r.l1.split} width={70} /><span className="faint mono" style={{ fontSize: 11 }}>{strategyOf(r.l1.split)}</span></span>
+              </div>
+              <div className="m-stat wide"><span className="k">{t("12w")}</span><span className="v" style={{ overflow: "hidden" }}><Sparkline data={r.trend} width={290} height={28} /></span></div>
+            </div>
+          </Link>
+        ))}
       </div>
     </Card>
   );

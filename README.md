@@ -114,7 +114,7 @@ npx hardhat run scripts/deploy-local.ts --network localhost   # terminal 2
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<32 random bytes, hex> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<gmail app password> npm start   # :8080
+SUPPORT_SECRET=<32 random bytes, hex> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
 For Vercel, see [Deploying the app on Vercel](#deploying-the-app-on-vercel).
@@ -136,8 +136,12 @@ Copy the examples and fill in what you need. Every variable is optional unless m
 | `VITE_TURNSTILE_SITE_KEY` | build | Enables the optional Cloudflare Turnstile widget. |
 | `SUPPORT_SECRET` | server | **Required in production.** HMAC key for proof-of-work challenges; must be shared by all instances. |
 | `SUPPORT_EMAIL_TO` | server | Inbox that receives tickets. Kept in server settings only; never shown on the site. |
-| `SMTP_USER`, `SMTP_PASS` | server | Account that sends ticket emails. For Gmail, `SMTP_PASS` is an [app password](https://myaccount.google.com/apppasswords) (requires 2-Step Verification). |
-| `SMTP_HOST`, `SMTP_PORT` | server | Mail server (default `smtp.gmail.com`, port 465 over TLS). |
+| `RESEND_API_KEY` | server | [Resend](https://resend.com) API key. The recommended way to send ticket emails: a plain HTTPS call, reliable from serverless functions. |
+| `SUPPORT_EMAIL_FROM` | server | Sender, on a domain verified in Resend, for example `CLVAP Support <support@your-domain>`. |
+| `SUPPORT_CONFIRMATION` | server | The sender gets a branded confirmation in their language (ticket number, topic, expected response time). Set `off` to disable. It never repeats their message and is limited to 3 per address per day, so the form cannot be used to send spam. |
+| `SUPPORT_REPLY_TO` | server | Where replies to a confirmation go (defaults to `SUPPORT_EMAIL_TO`). |
+| `SITE_URL` | server | Public site address, for example `https://your-domain`; adds a documentation button to the confirmation. |
+| `SMTP_USER`, `SMTP_PASS`, `SMTP_HOST`, `SMTP_PORT` | server | Alternative to Resend: send through any SMTP server (default `smtp.gmail.com:465`; for Gmail, `SMTP_PASS` is an app password). Used only when `RESEND_API_KEY` is not set. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server | Shared store so single-use challenges and rate limits hold across serverless instances. **Recommended on Vercel.** `KV_REST_API_URL` / `KV_REST_API_TOKEN` also work. |
 | `SUPPORT_WEBHOOK_URL` | server | Optional Slack or Discord webhook that also receives tickets. |
 | `SUPPORT_INBOX` | server | Optional append-only ticket file, for self-hosted servers with a persistent disk only. Off by default. |
@@ -207,8 +211,9 @@ The dashboard deploys to Vercel as a static site, with the support form running 
    |---|---|
    | `SUPPORT_SECRET` | 32 random bytes as hex: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
    | `SUPPORT_EMAIL_TO` | the inbox that should receive tickets |
-   | `SMTP_USER` | the Gmail address that sends them (can be the same inbox) |
-   | `SMTP_PASS` | a Gmail app password for that account |
+   | `RESEND_API_KEY` | an API key from Resend (**API Keys → Create**, permission *Sending access*) |
+   | `SUPPORT_EMAIL_FROM` | a sender on your verified Resend domain, for example `CLVAP Support <support@your-domain>` |
+   | `SITE_URL` | optional: your site's address, which adds a documentation button to the sender's confirmation |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | from a free Upstash Redis database (Vercel Marketplace → Upstash). Without it, replay protection and rate limits only hold within one function instance. |
 
 3. Deploy. If no delivery channel is configured the form answers with an error instead of silently dropping tickets.

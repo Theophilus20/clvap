@@ -48,10 +48,10 @@ Le script déploie le cœur C-Chain et trois modules d’accumulation L1 sur une
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` sert le site et le point d’accès `/api/support` protégé contre les bots. Les tickets sont envoyés par e-mail à la boîte de l’équipe (Gmail par défaut, avec un mot de passe d’application) et peuvent aussi partir vers un webhook Slack ou Discord. L’adresse de l’équipe reste dans la configuration du serveur et n’apparaît jamais sur le site. Sur Vercel, le même point d’accès tourne en fonctions serverless (voir le README). Définissez `TURNSTILE_SECRET` et `VITE_TURNSTILE_SITE_KEY` pour ajouter Cloudflare Turnstile à la preuve de travail intégrée.
+`server/serve.ts` sert le site et le point d’accès `/api/support` protégé contre les bots. Les tickets sont envoyés par e-mail à la boîte de l’équipe (via Resend depuis votre propre domaine, ou tout serveur SMTP comme Gmail) et peuvent aussi partir vers un webhook Slack ou Discord. L’adresse de l’équipe reste dans la configuration du serveur et n’apparaît jamais sur le site. Sur Vercel, le même point d’accès tourne en fonctions serverless (voir le README). Définissez `TURNSTILE_SECRET` et `VITE_TURNSTILE_SITE_KEY` pour ajouter Cloudflare Turnstile à la preuve de travail intégrée.
 
 ## 5. Répéter un déploiement sur le mainnet
 

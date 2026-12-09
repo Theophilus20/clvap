@@ -82,10 +82,10 @@ Das Skript deployt den C-Chain-Kern und drei L1-Accrual-Module auf einer gemeins
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` liefert die Website und den gegen Bots geschützten Endpunkt `/api/support` aus. Tickets gehen per E-Mail an das Team-Postfach (standardmäßig Gmail mit App-Passwort) und können zusätzlich an einen Slack- oder Discord-Webhook gehen. Die Team-Adresse steht nur in der Serverkonfiguration und wird nie auf der Website angezeigt. Auf Vercel läuft derselbe Endpunkt als Serverless-Funktion (siehe README). Setzen Sie `TURNSTILE_SECRET` und `VITE_TURNSTILE_SITE_KEY`, um zusätzlich zum eingebauten Proof of Work Cloudflare Turnstile zu nutzen.
+`server/serve.ts` liefert die Website und den gegen Bots geschützten Endpunkt `/api/support` aus. Tickets gehen per E-Mail an das Team-Postfach (über Resend von Ihrer eigenen Domain oder über einen beliebigen SMTP-Server wie Gmail) und können zusätzlich an einen Slack- oder Discord-Webhook gehen. Die Team-Adresse steht nur in der Serverkonfiguration und wird nie auf der Website angezeigt. Auf Vercel läuft derselbe Endpunkt als Serverless-Funktion (siehe README). Setzen Sie `TURNSTILE_SECRET` und `VITE_TURNSTILE_SITE_KEY`, um zusätzlich zum eingebauten Proof of Work Cloudflare Turnstile zu nutzen.
 
 ## 5. Ein Mainnet-Deployment proben
 

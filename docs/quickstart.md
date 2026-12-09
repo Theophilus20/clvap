@@ -48,10 +48,10 @@ The script deploys the C-Chain core and three L1 Accrual Modules on one local EV
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` serves the site and the bot-protected `/api/support` endpoint. Tickets are emailed to the team inbox (Gmail by default, with an app password) and can also go to a Slack or Discord webhook. The team address stays in server settings and is never shown on the site. On Vercel the same endpoint runs as serverless functions (see the README). Set `TURNSTILE_SECRET` and `VITE_TURNSTILE_SITE_KEY` to add Cloudflare Turnstile on top of the built-in proof of work.
+`server/serve.ts` serves the site and the bot-protected `/api/support` endpoint. Tickets are emailed to the team inbox (through Resend from your own domain, or any SMTP server such as Gmail) and can also go to a Slack or Discord webhook. The team address stays in server settings and is never shown on the site. On Vercel the same endpoint runs as serverless functions (see the README). Set `TURNSTILE_SECRET` and `VITE_TURNSTILE_SITE_KEY` to add Cloudflare Turnstile on top of the built-in proof of work.
 
 ## 5. Rehearse a mainnet deployment
 

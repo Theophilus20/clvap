@@ -48,10 +48,10 @@ npx hardhat run scripts/deploy-local.ts --network localhost   # terminal 2
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` は、サイトとボット対策済みの `/api/support` エンドポイントを提供します。チケットはチームの受信箱にメールで届き（既定は Gmail とアプリ パスワード）、Slack や Discord の Webhook にも送れます。チームのアドレスはサーバー設定にだけ置かれ、サイトには表示されません。Vercel では同じエンドポイントがサーバーレス関数として動きます（README を参照）。`TURNSTILE_SECRET` と `VITE_TURNSTILE_SITE_KEY` を設定すると、組み込みのプルーフ・オブ・ワークに加えて Cloudflare Turnstile を使えます。
+`server/serve.ts` は、サイトとボット対策済みの `/api/support` エンドポイントを提供します。チケットはチームの受信箱にメールで届き（独自ドメインから Resend で送信。Gmail などの SMTP サーバーも使用可）、Slack や Discord の Webhook にも送れます。チームのアドレスはサーバー設定にだけ置かれ、サイトには表示されません。Vercel では同じエンドポイントがサーバーレス関数として動きます（README を参照）。`TURNSTILE_SECRET` と `VITE_TURNSTILE_SITE_KEY` を設定すると、組み込みのプルーフ・オブ・ワークに加えて Cloudflare Turnstile を使えます。
 
 ## 5. メインネットデプロイのリハーサル
 

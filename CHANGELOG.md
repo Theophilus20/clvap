@@ -6,12 +6,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- Support tickets are emailed privately to the team inbox (SMTP; Gmail with an app password by default). The address lives in server settings only and is never published, so it cannot be scraped. Slack/Discord webhooks remain optional.
+- Support tickets are emailed privately to the team inbox through [Resend](https://resend.com) from a verified domain (any SMTP server, such as Gmail, also works). The addresses live in server settings only and are never published, so they cannot be scraped. Slack/Discord webhooks remain optional.
 - The ticket file inbox is now opt-in (`SUPPORT_INBOX`) and off by default: it stored personal data on disk and cannot work on serverless hosting.
 - Contact email addresses are no longer shown on the site; the bot-protected support form is the contact channel.
 
+### Fixed
+
+- Mobile menu: the close button is no longer covered by the open menu; Escape closes it and the page behind it no longer scrolls.
+- Switching language on a phone could make the page wider than the screen (long words in Cyrillic and CJK headlines); text now scales to fit and the page never pans sideways.
+- Content no longer shows through the gap above the floating navigation bar while scrolling.
+- Name, email and project fields are single-line: line breaks are collapsed.
+
 ### Added
 
+- Branded HTML emails with plain-text versions. The team gets a clear ticket card (security reports flagged, one-click reply); the sender gets an automatic confirmation in their own language with the ticket number, topic and expected response time. The confirmation never repeats the sender's message and is limited to 3 per address per day, so the form cannot be abused to send spam, and it is marked as an auto-reply (RFC 3834).
+- Phones show the leaderboard, top contributors and contribution history as cards with every field, plus sort controls, instead of hiding columns.
 - Vercel deployment: `app/vercel.json` (build, SPA routing, caching, security headers) and serverless functions in `app/api/support/` sharing one platform-neutral core with the self-hosted server.
 - Optional Upstash Redis store so single-use challenges and rate limits hold across serverless instances (CLV-16), with a memory fallback if the store is unreachable.
 - Production deployments with no delivery channel answer with an error instead of silently dropping tickets.

@@ -27,6 +27,18 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const t = useT();
   useEffect(() => setMenu(false), [pathname]);
+  // Open menu: Escape closes it and the page behind it does not scroll.
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
   useEffect(() => {
     document.body.style.overflow = menu ? "hidden" : "";
   }, [menu]);

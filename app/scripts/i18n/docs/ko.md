@@ -82,10 +82,10 @@ npx hardhat run scripts/deploy-local.ts --network localhost   # terminal 2
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts`는 사이트와 봇 방어가 적용된 `/api/support` 엔드포인트를 제공합니다. 티켓은 팀 받은편지함으로 이메일 발송되며(기본은 Gmail과 앱 비밀번호), Slack이나 Discord 웹훅으로도 보낼 수 있습니다. 팀 주소는 서버 설정에만 있고 사이트에는 절대 표시되지 않습니다. Vercel에서는 같은 엔드포인트가 서버리스 함수로 실행됩니다(README 참고). `TURNSTILE_SECRET`과 `VITE_TURNSTILE_SITE_KEY`를 설정하면 기본 작업 증명에 Cloudflare Turnstile을 더할 수 있습니다.
+`server/serve.ts`는 사이트와 봇 방어가 적용된 `/api/support` 엔드포인트를 제공합니다. 티켓은 팀 받은편지함으로 이메일 발송되며(자체 도메인에서 Resend로 발송하며, Gmail 같은 SMTP 서버도 사용 가능), Slack이나 Discord 웹훅으로도 보낼 수 있습니다. 팀 주소는 서버 설정에만 있고 사이트에는 절대 표시되지 않습니다. Vercel에서는 같은 엔드포인트가 서버리스 함수로 실행됩니다(README 참고). `TURNSTILE_SECRET`과 `VITE_TURNSTILE_SITE_KEY`를 설정하면 기본 작업 증명에 Cloudflare Turnstile을 더할 수 있습니다.
 
 ## 5. 메인넷 배포 리허설
 

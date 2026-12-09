@@ -48,10 +48,10 @@ npx hardhat run scripts/deploy-local.ts --network localhost   # terminal 2
 ```bash
 cd app
 npm run build
-SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SMTP_USER=<gmail address> SMTP_PASS=<app password> npm start   # :8080
+SUPPORT_SECRET=<random-32-bytes> SUPPORT_EMAIL_TO=<team inbox> SUPPORT_EMAIL_FROM=<support@your-domain> RESEND_API_KEY=<key> npm start   # :8080
 ```
 
-`server/serve.ts` отдаёт сайт и защищённую от ботов конечную точку `/api/support`. Обращения отправляются по почте во входящие команды (по умолчанию Gmail с паролем приложения) и могут также уходить в вебхук Slack или Discord. Адрес команды хранится только в настройках сервера и никогда не показывается на сайте. На Vercel та же конечная точка работает как serverless-функции (см. README). Задайте `TURNSTILE_SECRET` и `VITE_TURNSTILE_SITE_KEY`, чтобы добавить Cloudflare Turnstile к встроенному доказательству работы.
+`server/serve.ts` отдаёт сайт и защищённую от ботов конечную точку `/api/support`. Обращения отправляются по почте во входящие команды (через Resend с вашего домена или через любой SMTP-сервер, например Gmail) и могут также уходить в вебхук Slack или Discord. Адрес команды хранится только в настройках сервера и никогда не показывается на сайте. На Vercel та же конечная точка работает как serverless-функции (см. README). Задайте `TURNSTILE_SECRET` и `VITE_TURNSTILE_SITE_KEY`, чтобы добавить Cloudflare Turnstile к встроенному доказательству работы.
 
 ## 5. Репетиция развёртывания в mainnet
 
