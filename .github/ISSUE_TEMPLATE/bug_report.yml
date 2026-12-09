@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in the contracts, scripts, app or docs does not work as documented.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security vulnerabilities must not be reported here.** Follow [SECURITY.md](../blob/main/SECURITY.md) instead.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Contracts
+        - Deploy scripts
+        - Web app
+        - Production server / support API
+        - Documentation or translation
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps, commands or a failing test.
+      placeholder: |
+        1. cd contracts && npm test
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v1.2.0 or a commit hash
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js version, browser, network (local, fork, Fuji, mainnet).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text

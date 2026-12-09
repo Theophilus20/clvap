@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+
+- Support tickets are emailed privately to the team inbox (SMTP; Gmail with an app password by default). The address lives in server settings only and is never published, so it cannot be scraped. Slack/Discord webhooks remain optional.
+- The ticket file inbox is now opt-in (`SUPPORT_INBOX`) and off by default: it stored personal data on disk and cannot work on serverless hosting.
+- Contact email addresses are no longer shown on the site; the bot-protected support form is the contact channel.
+
+### Added
+
+- Vercel deployment: `app/vercel.json` (build, SPA routing, caching, security headers) and serverless functions in `app/api/support/` sharing one platform-neutral core with the self-hosted server.
+- Optional Upstash Redis store so single-use challenges and rate limits hold across serverless instances (CLV-16), with a memory fallback if the store is unreachable.
+- Production deployments with no delivery channel answer with an error instead of silently dropping tickets.
+
+## [1.2.0] - 2026-12-09
+
+Internal audit release. Every finding is described in [docs/audits/2026-12-internal-review.md](docs/audits/2026-12-internal-review.md).
+
+### Security
+
+- Burns fall back to the keyless `0x…dEaD` sink if the incinerator path ever fails, instead of returning the AVAX to the treasury (CLV-02).
+- Interval-triggered flushes require the relayer fee to be at most 10% of the amount (CLV-04).
+- Zero-address checks on every governance setter and constructor; key addresses in events are indexed (CLV-06).
+- Support API: `X-Forwarded-For` is only trusted behind `TRUST_PROXY` and read from the right (`TRUST_PROXY_HOPS`); the rate limit is enforced atomically under concurrent requests; missing timing data is treated as a bot; oversized uploads are cut off with 413 (CLV-05, CLV-08).
+- Webhook text is escaped and mentions are disabled (CLV-07).
+- Production server sends a strict Content Security Policy, COOP, `X-Frame-Options`, `nosniff`, a referrer policy and optional HSTS. The theme bootstrap moved out of an inline script so the CSP needs no `unsafe-inline`.
+- Deploy scripts validate every address (including EIP-55 checksums) before the first transaction.
+
+### Changed
+
+- `StakeExecutor` holds AVAX as `pendingStake` (tracked per L1) while liquid staking is paused, and `stakePending(sourceChainId)` stakes it later with shares attributed to that L1 (CLV-03). **Breaking:** `stakePending()` now takes the source chain ID.
+- `ContributionRegistry.windowTotals` reads weekly buckets for full weeks: a 365-day window costs about 64 storage reads instead of 365 and stays exact.
+- `ContributionRegistry.leaderboard` sorts with an O(n log n) quicksort with a deterministic tie-break (blockchain ID). At 250 L1s the lifetime leaderboard went from 16.3M to 1.5M gas.
+- The app loads each route and each documentation language on demand: the main bundle went from 1.18 MB to 496 KB (162 KB gzip).
+- Text colours meet WCAG AA contrast in both themes, all pages reflow at 320 px, and heading anchors work in every script.
+
+### Added
+
+- `ContributionRegistry.standings(days, offset, count)`: paginated standings for very large registries.
+- `L1_BLOCKCHAIN_ID` and `TELEPORTER` overrides in `deploy-l1.ts` for chains without the Warp precompile; the override must match Warp when Warp is present.
+- Full documentation and legal texts in all 9 languages.
+- Production server: brotli and gzip compression, `HEAD` support, 404 for missing assets, 400 for malformed URLs, 405 for unsupported methods.
+- Load tests for the registry, a fuzz test proving the weekly fast path is exact, and a fuzz test for leaderboard ordering.
+- GitHub community files, issue and pull request templates, CI workflow and Dependabot configuration.
+
+## [1.1.0] - 2026-12-08
+
+### Fixed
+
+- The mainnet-fork rehearsal showed the real C-Chain blackhole rejects plain transfers. Burns now go through a self-destructing `Incinerator`, with a regression test (CLV-01).
+
+### Added
+
+- Two-step, delayed admin transfer on every contract (`AccessControlDefaultAdminRules`) and a `CLVAPTimelock` governance contract.
+- Relayer fee support in `flush()`; invariant suite; worst-case receiver gas test.
+- Production deploy scripts for the C-Chain and L1s with on-chain preflight, Safe Transaction Builder hand-off bundles and a mainnet-fork rehearsal.
+- App: 9 languages, light and dark themes, bot-protected support desk, mobile navigation and an installable PWA.
+
+## [1.0.0]
+
+### Added
+
+- First implementation of specification v1.1: Accrual Module, ICTT transport, receiver, router, four executors and the Contribution Registry.
+
+[Unreleased]: ../../compare/v1.2.0...HEAD
+[1.2.0]: ../../compare/v1.1.0...v1.2.0
+[1.1.0]: ../../compare/v1.0.0...v1.1.0
+[1.0.0]: ../../releases/tag/v1.0.0

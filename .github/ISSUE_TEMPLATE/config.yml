@@ -1,0 +1,4 @@
+# Blank issues are disabled so every report uses a template.
+# Security vulnerabilities: enable "Private vulnerability reporting" in the repository settings;
+# GitHub then shows a "Report a vulnerability" option here automatically.
+blank_issues_enabled: false

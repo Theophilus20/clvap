@@ -1,0 +1,26 @@
+{
+  "name": "@clvap/contracts",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "CLVAP smart contracts: L1 Accrual Module, ICM/ICTT transport, C-Chain receiver, strategy router, executors and canonical Contribution Registry.",
+  "license": "MIT",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test solidity",
+    "deploy:local": "hardhat run scripts/deploy-local.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-errors": "^3.1.6",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@openzeppelin/contracts": "^5.6.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.7",
+    "hardhat": "^3.24.0",
+    "typescript": "~5.8.0",
+    "viem": "^2.30.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,210 @@
+'solc --version' running
+'solc @openzeppelin/=node_modules/@openzeppelin/ audit/All.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --via-ir --optimize --evm-version cancun --allow-paths .,C:\Users\USER\OneDrive\Attachments\clvap\contracts\audit' running
+Compilation warnings/errors on audit/All.sol:
+Warning: "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+  --> contracts/cchain/executors/BurnExecutor.sol:12:9:
+   |
+12 |         selfdestruct(sink);
+   |         ^^^^^^^^^^^^
+
+
+
+Detector: weak-prng
+ContributionRegistry.windowTotals(bytes32,uint256) (contracts/cchain/ContributionRegistry.sol#256-268) uses a weak PRNG: "b = _buckets[key][d % RING] (contracts/cchain/ContributionRegistry.sol#262)" 
+ContributionRegistry.dailySeries(bytes32,uint256) (contracts/cchain/ContributionRegistry.sol#271-285) uses a weak PRNG: "b = _buckets[key][d % RING] (contracts/cchain/ContributionRegistry.sol#279)" 
+ContributionRegistry._bump(bytes32,uint256,uint256) (contracts/cchain/ContributionRegistry.sol#353-364) uses a weak PRNG: "b = _buckets[key][today % RING] (contracts/cchain/ContributionRegistry.sol#355)" 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#weak-PRNG
+
+Detector: reentrancy-balance
+Reentrancy in AccrualModule.convert(address,uint256,address,uint256,uint256,bytes) (contracts/l1/AccrualModule.sol#340-360):
+	External call allowing reentrancy:
+	- IConversionAdapter(adapter).convert(tokenIn,amountIn,address(avax),minAvaxOut,address(this),data) (contracts/l1/AccrualModule.sol#355)
+	Balance read before the call:
+	- beforeBal = avax.balanceOf(address(this)) (contracts/l1/AccrualModule.sol#352)
+	Possible stale balance used after the call in a condition:
+	- avaxOut < minAvaxOut (contracts/l1/AccrualModule.sol#357)
+		- stale variable `avaxOut`
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities
+
+Detector: incorrect-equality
+ContributionRegistry.dailySeries(bytes32,uint256) (contracts/cchain/ContributionRegistry.sol#271-285) uses a dangerous strict equality:
+	- b.day == d (contracts/cchain/ContributionRegistry.sol#280)
+ContributionRegistry.windowTotals(bytes32,uint256) (contracts/cchain/ContributionRegistry.sol#256-268) uses a dangerous strict equality:
+	- b.day == d (contracts/cchain/ContributionRegistry.sol#263)
+AccrualModule._process(address,uint256) (contracts/l1/AccrualModule.sol#546-554) uses a dangerous strict equality:
+	- gross == 0 (contracts/l1/AccrualModule.sol#547)
+AccrualModule.flush() (contracts/l1/AccrualModule.sol#466-520) uses a dangerous strict equality:
+	- pending == 0 (contracts/l1/AccrualModule.sol#468)
+AccrualModule.flushDue() (contracts/l1/AccrualModule.sol#455-463) uses a dangerous strict equality:
+	- pending == 0 (contracts/l1/AccrualModule.sol#457)
+AccrualModule.harvestNative() (contracts/l1/AccrualModule.sol#257-262) uses a dangerous strict equality:
+	- amount == 0 (contracts/l1/AccrualModule.sol#259)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: reentrancy-no-eth
+Reentrancy in AccrualModule.convert(address,uint256,address,uint256,uint256,bytes) (contracts/l1/AccrualModule.sol#340-360):
+	External calls:
+	- IConversionAdapter(adapter).convert(tokenIn,amountIn,address(avax),minAvaxOut,address(this),data) (contracts/l1/AccrualModule.sol#355)
+	State variables written after the call(s):
+	- _creditConversion(tokenIn,amountIn,avaxOut,adapter) (contracts/l1/AccrualModule.sol#359)
+		- accrued[address(avax)] += avaxOut (contracts/l1/AccrualModule.sol#566)
+	AccrualModule.accrued (contracts/l1/AccrualModule.sol#116) can be used in cross function reentrancies:
+	- AccrualModule._debitAccrued(address,uint256) (contracts/l1/AccrualModule.sol#556-561)
+	- AccrualModule.accrued (contracts/l1/AccrualModule.sol#116)
+	- AccrualModule.flushDue() (contracts/l1/AccrualModule.sol#455-463)
+	- AccrualModule.pendingAvax() (contracts/l1/AccrualModule.sol#538-540)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+
+Detector: unused-return
+ContributionRegistry.quoteUsd(uint256) (contracts/cchain/ContributionRegistry.sol#320-335) ignores return value by (answer,updatedAt) = feed.latestRoundData() (contracts/cchain/ContributionRegistry.sol#323-334)
+AccrualModule.convert(address,uint256,address,uint256,uint256,bytes) (contracts/l1/AccrualModule.sol#340-360) ignores return value by IConversionAdapter(adapter).convert(tokenIn,amountIn,address(avax),minAvaxOut,address(this),data) (contracts/l1/AccrualModule.sol#355)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+
+Detector: reentrancy-benign
+Reentrancy in StakeExecutor._execute(bytes32,uint8) (contracts/cchain/executors/StakeExecutor.sol#31-40):
+	External calls:
+	- shares = staking.submit{value: msg.value}() (contracts/cchain/executors/StakeExecutor.sol#32-39)
+	State variables written after the call(s):
+	- pendingStake += msg.value (contracts/cchain/executors/StakeExecutor.sol#37)
+	- sharesFrom[sourceChainId] += shares (contracts/cchain/executors/StakeExecutor.sol#33)
+	- totalShares += shares (contracts/cchain/executors/StakeExecutor.sol#34)
+Reentrancy in AccrualModule.convert(address,uint256,address,uint256,uint256,bytes) (contracts/l1/AccrualModule.sol#340-360):
+	External calls:
+	- IConversionAdapter(adapter).convert(tokenIn,amountIn,address(avax),minAvaxOut,address(this),data) (contracts/l1/AccrualModule.sol#355)
+	State variables written after the call(s):
+	- _creditConversion(tokenIn,amountIn,avaxOut,adapter) (contracts/l1/AccrualModule.sol#359)
+		- conversionDigest = digest (contracts/l1/AccrualModule.sol#570)
+	- _creditConversion(tokenIn,amountIn,avaxOut,adapter) (contracts/l1/AccrualModule.sol#359)
+		- index = ++ conversionsSinceFlush (contracts/l1/AccrualModule.sol#571)
+	- _creditConversion(tokenIn,amountIn,avaxOut,adapter) (contracts/l1/AccrualModule.sol#359)
+		- totalAvaxConverted += avaxOut (contracts/l1/AccrualModule.sol#567)
+Reentrancy in AccrualModule.depositNative() (contracts/l1/AccrualModule.sol#251-254):
+	External calls:
+	- wrappedNative.deposit{value: msg.value}() (contracts/l1/AccrualModule.sol#252)
+	State variables written after the call(s):
+	- _process(address(wrappedNative),msg.value) (contracts/l1/AccrualModule.sol#253)
+		- accrued[token] += toAccrue (contracts/l1/AccrualModule.sol#550)
+	- _process(address(wrappedNative),msg.value) (contracts/l1/AccrualModule.sol#253)
+		- revenueProcessed[token] += gross (contracts/l1/AccrualModule.sol#551)
+Reentrancy in AccrualModule.harvestNative() (contracts/l1/AccrualModule.sol#257-262):
+	External calls:
+	- wrappedNative.deposit{value: amount}() (contracts/l1/AccrualModule.sol#260)
+	State variables written after the call(s):
+	- _process(address(wrappedNative),amount) (contracts/l1/AccrualModule.sol#261)
+		- accrued[token] += toAccrue (contracts/l1/AccrualModule.sol#550)
+	- _process(address(wrappedNative),amount) (contracts/l1/AccrualModule.sol#261)
+		- revenueProcessed[token] += gross (contracts/l1/AccrualModule.sol#551)
+Reentrancy in StakeExecutor.stakePending() (contracts/cchain/executors/StakeExecutor.sol#43-50):
+	External calls:
+	- shares = staking.submit{value: amount}() (contracts/cchain/executors/StakeExecutor.sol#47)
+	State variables written after the call(s):
+	- totalShares += shares (contracts/cchain/executors/StakeExecutor.sol#48)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+
+Detector: reentrancy-events
+Reentrancy in BurnExecutor._execute(bytes32,uint8) (contracts/cchain/executors/BurnExecutor.sol#32-39):
+	External calls:
+	- _send(DEAD,msg.value) (contracts/cchain/executors/BurnExecutor.sol#36)
+		- (ok,None) = to.call{value: amount}() (contracts/cchain/executors/ExecutorBase.sol#35)
+	External calls sending eth:
+	- ! _incinerate(msg.value) (contracts/cchain/executors/BurnExecutor.sol#34)
+		- new Incinerator{value: amount}(address(BLACKHOLE)) (contracts/cchain/executors/BurnExecutor.sol#44-48)
+	- _send(DEAD,msg.value) (contracts/cchain/executors/BurnExecutor.sol#36)
+		- (ok,None) = to.call{value: amount}() (contracts/cchain/executors/ExecutorBase.sol#35)
+	Event emitted after the call(s):
+	- Burned(sourceChainId,msg.value,sink) (contracts/cchain/executors/BurnExecutor.sol#38)
+Reentrancy in StakeExecutor._execute(bytes32,uint8) (contracts/cchain/executors/StakeExecutor.sol#31-40):
+	External calls:
+	- shares = staking.submit{value: msg.value}() (contracts/cchain/executors/StakeExecutor.sol#32-39)
+	Event emitted after the call(s):
+	- StakeDeferred(sourceChainId,msg.value) (contracts/cchain/executors/StakeExecutor.sol#38)
+	- Staked(sourceChainId,msg.value,shares) (contracts/cchain/executors/StakeExecutor.sol#35)
+Reentrancy in TreasuryExecutor._execute(bytes32,uint8) (contracts/cchain/executors/TreasuryExecutor.sol#21-24):
+	External calls:
+	- _send(treasury,msg.value) (contracts/cchain/executors/TreasuryExecutor.sol#22)
+		- (ok,None) = to.call{value: amount}() (contracts/cchain/executors/ExecutorBase.sol#35)
+	Event emitted after the call(s):
+	- Forwarded(sourceChainId,treasury,msg.value) (contracts/cchain/executors/TreasuryExecutor.sol#23)
+Reentrancy in StrategyRouter.execute(bytes32,uint64,uint8) (contracts/cchain/StrategyRouter.sol#43-60):
+	External calls:
+	- burnExecutor.execute{value: a.burned}(sourceChainId,0) (contracts/cchain/StrategyRouter.sol#54)
+	- stakeExecutor.execute{value: a.staked}(sourceChainId,0) (contracts/cchain/StrategyRouter.sol#55)
+	- lockExecutor.execute{value: a.locked}(sourceChainId,lockTier) (contracts/cchain/StrategyRouter.sol#56)
+	- treasuryExecutor.execute{value: a.treasury}(sourceChainId,0) (contracts/cchain/StrategyRouter.sol#57)
+	Event emitted after the call(s):
+	- Routed(sourceChainId,msg.value,a) (contracts/cchain/StrategyRouter.sol#59)
+Reentrancy in TimelockExecutor.release(uint256) (contracts/cchain/executors/TimelockExecutor.sol#42-50):
+	External calls:
+	- _send(beneficiary,l.amount) (contracts/cchain/executors/TimelockExecutor.sol#48)
+		- (ok,None) = to.call{value: amount}() (contracts/cchain/executors/ExecutorBase.sol#35)
+	Event emitted after the call(s):
+	- Released(id,beneficiary,l.amount) (contracts/cchain/executors/TimelockExecutor.sol#49)
+Reentrancy in StakeExecutor.stakePending() (contracts/cchain/executors/StakeExecutor.sol#43-50):
+	External calls:
+	- shares = staking.submit{value: amount}() (contracts/cchain/executors/StakeExecutor.sol#47)
+	Event emitted after the call(s):
+	- PendingStaked(amount,shares) (contracts/cchain/executors/StakeExecutor.sol#49)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+
+Detector: timestamp
+ContributionRegistry.windowTotals(bytes32,uint256) (contracts/cchain/ContributionRegistry.sol#256-268) uses timestamp for comparisons
+	Dangerous comparisons:
+	- i > today (contracts/cchain/ContributionRegistry.sol#260)
+	- b.day == d (contracts/cchain/ContributionRegistry.sol#263)
+ContributionRegistry.dailySeries(bytes32,uint256) (contracts/cchain/ContributionRegistry.sol#271-285) uses timestamp for comparisons
+	Dangerous comparisons:
+	- i > today (contracts/cchain/ContributionRegistry.sol#277)
+	- b.day == d (contracts/cchain/ContributionRegistry.sol#280)
+ContributionRegistry.quoteUsd(uint256) (contracts/cchain/ContributionRegistry.sol#320-335) uses timestamp for comparisons
+	Dangerous comparisons:
+	- answer <= 0 || updatedAt > block.timestamp || block.timestamp - updatedAt > maxPriceAge (contracts/cchain/ContributionRegistry.sol#324)
+ContributionRegistry._bump(bytes32,uint256,uint256) (contracts/cchain/ContributionRegistry.sol#353-364) uses timestamp for comparisons
+	Dangerous comparisons:
+	- b.day != today (contracts/cchain/ContributionRegistry.sol#356)
+TimelockExecutor.release(uint256) (contracts/cchain/executors/TimelockExecutor.sol#42-50) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < l.unlockAt (contracts/cchain/executors/TimelockExecutor.sol#45)
+AccrualModule.sync(address) (contracts/l1/AccrualModule.sol#265-268) uses timestamp for comparisons
+	Dangerous comparisons:
+	- delta != 0 (contracts/l1/AccrualModule.sol#267)
+AccrualModule.executeConfig() (contracts/l1/AccrualModule.sol#292-306) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < p.eta (contracts/l1/AccrualModule.sol#295)
+AccrualModule.convert(address,uint256,address,uint256,uint256,bytes) (contracts/l1/AccrualModule.sol#340-360) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (contracts/l1/AccrualModule.sol#348)
+AccrualModule.currentAuctionPrice(uint256) (contracts/l1/AccrualModule.sol#401-408) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= a.end (contracts/l1/AccrualModule.sol#403)
+	- block.timestamp <= a.start (contracts/l1/AccrualModule.sol#404)
+AccrualModule.fill(uint256,uint128,uint256) (contracts/l1/AccrualModule.sol#411-436) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.amountRemaining == 0 || block.timestamp > a.end (contracts/l1/AccrualModule.sol#418)
+	- owed > maxAvaxIn (contracts/l1/AccrualModule.sol#422)
+	- received < owed (contracts/l1/AccrualModule.sol#430)
+AccrualModule.closeAuction(uint256) (contracts/l1/AccrualModule.sol#440-449) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= a.end (contracts/l1/AccrualModule.sol#443)
+AccrualModule.flushDue() (contracts/l1/AccrualModule.sol#455-463) uses timestamp for comparisons
+	Dangerous comparisons:
+	- pending == 0 (contracts/l1/AccrualModule.sol#457)
+	- intervalElapsed = block.timestamp >= uint256(config.lastFlush) + b.maxFlushInterval (contracts/l1/AccrualModule.sol#461)
+	- due = pending >= b.flushThreshold || (intervalElapsed && pending >= uint256(b.relayerFee) * 10) (contracts/l1/AccrualModule.sol#462)
+AccrualModule.flush() (contracts/l1/AccrualModule.sol#466-520) uses timestamp for comparisons
+	Dangerous comparisons:
+	- pending == 0 (contracts/l1/AccrualModule.sol#468)
+	- fee >= pending (contracts/l1/AccrualModule.sol#480)
+AccrualModule._process(address,uint256) (contracts/l1/AccrualModule.sol#546-554) uses timestamp for comparisons
+	Dangerous comparisons:
+	- gross == 0 (contracts/l1/AccrualModule.sol#547)
+	- forwarded != 0 (contracts/l1/AccrualModule.sol#552)
+AccrualModule._debitAccrued(address,uint256) (contracts/l1/AccrualModule.sol#556-561) uses timestamp for comparisons
+	Dangerous comparisons:
+	- amount > available (contracts/l1/AccrualModule.sol#559)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: low-level-calls
+Low level call in ExecutorBase._send(address,uint256) (contracts/cchain/executors/ExecutorBase.sol#34-37):
+	- (ok,None) = to.call{value: amount}() (contracts/cchain/executors/ExecutorBase.sol#35)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+audit/All.sol analyzed (52 contracts with 102 detectors), 40 result(s) found

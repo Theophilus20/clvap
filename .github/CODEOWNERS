@@ -1,0 +1,8 @@
+# Code owners are requested for review automatically.
+# Uncomment and replace the handles with your organisation's teams once the repository is published:
+#
+# *                      @your-org/maintainers
+# /contracts/contracts/  @your-org/protocol
+# /contracts/scripts/    @your-org/protocol
+# /app/server/           @your-org/security
+# /SECURITY.md           @your-org/security
