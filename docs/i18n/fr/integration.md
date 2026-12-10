@@ -4,7 +4,7 @@ order: 5
 ---
 # Guide d’intégration
 
-Ce guide s’adresse aux équipes L1. CLVAP ne vous demande jamais de changer de jeton de gas ni de renoncer à votre souveraineté : vous choisissez la part de revenus à envoyer et sa destination.
+Ce guide s’adresse aux équipes L1. Vous gardez votre jeton de gas et votre gouvernance. Vous choisissez la part de revenus à envoyer et sa destination.
 
 ## Prérequis
 
@@ -51,9 +51,9 @@ La gouvernance CLVAP enregistre votre ID de blockchain, votre module et votre re
 
 | Objectif | Stratégie conseillée |
 |---|---|
-| Rareté maximale de l’AVAX | `BURN` 100 % |
+| Réduire durablement l’offre d’AVAX | `BURN` 100 % |
 | Sécurité du réseau et rendement | `STAKE` 100 % (sAVAX détenu par le protocole) |
-| Rareté avec option de sortie | `TIMELOCK` sur 2 ou 4 ans |
+| Retirer de l’AVAX de la circulation pour une durée fixe | `TIMELOCK` sur 2 ou 4 ans |
 | Équilibré | `HYBRID` 60 / 20 / 20 / 0 |
 
 Les taux doivent être compris entre 1 % et 20 %. Les changements attendent au moins sept jours avant de s’appliquer, afin que votre communauté et l’écosystème puissent les voir venir.

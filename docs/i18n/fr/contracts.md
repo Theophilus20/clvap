@@ -50,7 +50,7 @@ Implémente `INativeSendAndCallReceiver.receiveTokens` (ICTT) et `ITeleporterRec
 
 ### ContributionRegistry
 
-La couche de données canonique. `recordContribution` et `recordConfig` sont réservées à `WRITER_ROLE`, c’est-à-dire le récepteur. Les récepteurs peuvent être remplacés sans perte d’historique.
+Le registre on-chain de toutes les contributions. `recordContribution` et `recordConfig` sont réservées à `WRITER_ROLE`, c’est-à-dire le récepteur. Les récepteurs peuvent être remplacés sans perte d’historique.
 
 ## Format des messages
 

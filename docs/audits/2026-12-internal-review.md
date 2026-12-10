@@ -257,7 +257,7 @@ SOLC_VERSION=0.8.28 slither audit/All.sol --compile-force-framework solc \
 |---|---|
 | Contract suite (default profile) | 57 passing |
 | Heavy campaign: 5,000 fuzz runs; invariants at 256 runs × 100 depth | all passing (13 min) |
-| Invariants | every credited AVAX reached exactly one sink; burns equal the blackhole increase; bridged equals credited; module accounting equals balances; sink breakdown sums to the total |
+| Invariants | every credited AVAX reached exactly one destination; burns equal the blackhole increase; bridged equals credited; module accounting equals balances; destination breakdown sums to the total |
 | Receiver worst-case gas | about 907k (828k before the weekly buckets of CLV-09), asserted below 1,000,000 against a 2,000,000 recipient gas limit |
 | Mainnet-fork rehearsal | passed: real Chainlink feed (80 s old), sAVAX shares minted, 4 AVAX burned through the real blackhole, deployer left with no roles |
 | External L1 integration | 100 AVAX revenue at 15% → 15 AVAX credited, split 7.5 / 4.5 / 3; blackhole +7.5; forged delivery through another L1's remote credited 0 |

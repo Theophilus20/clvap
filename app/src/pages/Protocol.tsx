@@ -7,17 +7,17 @@ const LIFECYCLE = [
   { n: "02", t: msg("Convert"), c: "Adapter · Dutch auction", d: msg("Keepers swap through allow-listed adapters behind balance-delta slippage guards, or open decaying-price intents that solvers fill, including partial fills. Every conversion extends a hash chain.") },
   { n: "03", t: msg("Transport"), c: "ICTT sendAndCall", d: msg("flush() burns the AVAX remote on the L1 and sends value and payload together. The C-Chain NativeTokenHome releases native AVAX to the receiver along with the payload.") },
   { n: "04", t: msg("Authenticate"), c: "CLVAPReceiver.sol", d: msg("Four checks: a trusted token home, a registered and active source chain, the registered module as origin sender, and the registered AVAX remote as transferrer. If any check fails, the AVAX goes to the fallback treasury and nothing is credited.") },
-  { n: "05", t: msg("Execute"), c: "StrategyRouter + executors", d: msg("The allocation vector is split atomically, with dust going to the heaviest sink. Burn sends to the C-Chain blackhole, stake mints protocol-owned sAVAX, lock holds AVAX for 1, 2 or 4 years, and treasury forwards to governance.") },
-  { n: "06", t: msg("Record"), c: "ContributionRegistry.sol", d: msg("Each contribution records a nonce nullifier, lifetime and USD-normalised totals, per-sink totals and daily ring-buffer windows. These views are composable, so any protocol can read them.") },
+  { n: "05", t: msg("Execute"), c: "StrategyRouter + executors", d: msg("The split happens in one transaction, and any rounding remainder goes to the largest share. Burn sends to the C-Chain blackhole, stake mints protocol-owned sAVAX, lock holds AVAX for 1, 2 or 4 years, and treasury forwards to governance.") },
+  { n: "06", t: msg("Record"), c: "ContributionRegistry.sol", d: msg("Each contribution records a nonce nullifier, lifetime and USD-normalised totals, per-destination totals and daily ring-buffer windows. Any contract can read these values on-chain.") },
 ];
 
 const THREATS = [
   [msg("Burn target rejects transfers"), msg("The real C-Chain blackhole holds code that reverts on plain transfers. Burns move AVAX through a self-destructing incinerator that credits it without running its code, verified against a mainnet fork."), msg("Mitigated")],
-  [msg("Fake contribution reporting"), msg("Amounts are never reported. The registry credits the msg.value delivered by the trusted ICTT home, which BLS-signed ICM attests, from the registered module and remote."), msg("Eliminated")],
+  [msg("Fake contribution reporting"), msg("The registry counts only AVAX that actually arrives: the msg.value released by the trusted ICTT home, from the registered module and remote, attested by BLS-signed ICM."), msg("Eliminated")],
   [msg("Replay of ICM messages"), msg("Teleporter delivers each message only once, and the registry also nullifies (blockchainId, nonce) permanently across receiver upgrades."), msg("Mitigated")],
   [msg("Conversion MEV / sandwich"), msg("Keeper-only adapter path with minOut checked against the module's own balance delta. Dutch auctions route surplus to the protocol through solver competition."), msg("Mitigated")],
   [msg("Malicious rate setting"), msg("Immutable global bounds (1–20%), a ≥7-day on-chain timelock, and permissionless execute. Every change is announced to the C-Chain over Teleporter."), msg("Mitigated")],
-  [msg("Oracle manipulation / outage"), msg("USD is used only for accounting and never gates value. A stale or broken feed records $0 and the AVAX still flows to its sinks."), msg("Contained")],
+  [msg("Oracle manipulation / outage"), msg("USD values are for accounting only and never block a payment. If the price feed is stale or broken, the registry records $0 and the AVAX still reaches its destinations."), msg("Contained")],
   [msg("Out-of-order relaying"), msg("Config messages apply only if their nonce is strictly newer, and contributions are order-independent."), msg("Mitigated")],
   [msg("Receiver or registry bug"), msg("Receivers can rotate without touching history because all state lives in the registry. A guardian can pause, and paused deliveries fall back to the treasury."), msg("Contained")],
   [msg("L1 module compromise"), msg("Blast radius is limited to that L1's accrued, unflushed balance. The admin can't drain funds because the module has no arbitrary-withdraw path."), msg("Contained")],
@@ -28,8 +28,8 @@ const CONTRACTS = [
   ["UniswapV2Adapter", "L1", msg("Stateless multi-hop swap adapter for any V2-style AMM")],
   ["CLVAPReceiver", "C-Chain", msg("ICTT INativeSendAndCallReceiver + ITeleporterReceiver with layered authentication")],
   ["StrategyRouter", "C-Chain", msg("Atomic allocation-vector split with a conservation guarantee")],
-  ["Burn / Stake / Timelock / Treasury", "C-Chain", msg("Modular sinks that only the router can call")],
-  ["ContributionRegistry", "C-Chain", msg("Canonical data layer: nullifiers, windows, leaderboard, rate log, USD normalisation")],
+  ["Burn / Stake / Timelock / Treasury", "C-Chain", msg("Destination contracts that only the router can call")],
+  ["ContributionRegistry", "C-Chain", msg("Shared record: replay protection, rolling windows, leaderboard, rate history, USD values")],
 ];
 
 export function Protocol() {
@@ -38,14 +38,14 @@ export function Protocol() {
     t("Avalanche ICM security: a BLS-signed stake-weighted quorum of the source L1's validators"),
     t("Correct ICTT token home and remote pair for AVAX"),
     t("Liveness of keepers, solvers and relayers. Their failure delays value but can't redirect it"),
-    t("CLVAP governance (TimelockController) registers L1s and sets sinks"),
+    t("Governance (a TimelockController) registers L1s and sets destinations"),
   ];
   return (
     <div className="container" style={{ paddingTop: 48, paddingBottom: 40 }}>
       <Reveal>
         <span className="label">{t("Protocol")}</span>
         <h1 className="h-page" style={{ marginTop: 16 }}>{t("How CLVAP works")}</h1>
-        <p className="lede">{t("A modular, opt-in protocol built on native Avalanche primitives. Each part can be checked on-chain, and the contracts include no trusted relayers and no self-reported amounts.")}</p>
+        <p className="lede">{t("An opt-in protocol built only on Avalanche's native interoperability. You can check every part on-chain, and the contracts count only AVAX that actually arrives, with no trusted relayers.")}</p>
       </Reveal>
 
       <div style={{ marginTop: 28 }}>
@@ -147,7 +147,7 @@ const NODES: Record<string, Node> = {
   solvers: { x: COL[0], y: ROW[1], chain: "l1", title: msg("Keepers & solvers"), lines: [msg("Execute adapter swaps"), msg("Fill Dutch auctions"), msg("Call permissionless flush")] },
   convert: { x: COL[1], y: ROW[1], chain: "l1", title: msg("Conversion engine"), lines: [msg("Allow-listed DEX adapters"), msg("Decaying-price intents"), msg("Digest hash chain")] },
   receiver: { x: COL[2], y: ROW[0], chain: "c", title: msg("CLVAP Receiver"), lines: [msg("Trusted ICTT token home"), msg("Registered source chain"), msg("Origin module + AVAX remote")], strong: true },
-  router: { x: COL[3], y: ROW[0], chain: "c", title: msg("Strategy Router"), lines: [msg("Allocation vector split"), msg("Atomic, dust-safe"), msg("Σ sinks = msg.value")] },
+  router: { x: COL[3], y: ROW[0], chain: "c", title: msg("Strategy Router"), lines: [msg("Allocation vector split"), msg("Atomic, dust-safe"), msg("Σ destinations = msg.value")] },
   registry: { x: COL[2], y: ROW[1], chain: "c", title: msg("Contribution Registry"), lines: [msg("Nonce nullifiers"), msg("AVAX + USD · 30/90/365d"), msg("Rate log · leaderboard()")] },
 };
 
@@ -226,7 +226,7 @@ function Architecture() {
   const sinks = { x: COL[3], y: ROW[1] };
   const gap = 6; // stop arrows just short of the card edge
   return (
-    <svg viewBox={`0 0 ${DW} ${DH}`} width="100%" style={{ minWidth: 900, display: "block" }} role="img" aria-label={t("CLVAP architecture. On the L1: revenue sources feed the Accrual Module, which feeds the conversion engine operated by keepers and solvers. Across Avalanche ICM: config travels by Teleporter and value by ICTT sendAndCall to the CLVAP Receiver on the C-Chain, which routes to the Strategy Router and its four sinks and records to the Contribution Registry.")}>
+    <svg viewBox={`0 0 ${DW} ${DH}`} width="100%" style={{ minWidth: 900, display: "block" }} role="img" aria-label={t("CLVAP architecture. On the L1: revenue sources feed the Accrual Module, which feeds the conversion engine operated by keepers and solvers. Across Avalanche ICM: config travels by Teleporter and value by ICTT sendAndCall to the CLVAP Receiver on the C-Chain, which routes it through the Strategy Router to four destinations (burn, stake, lock, treasury) and records it in the Contribution Registry.")}>
       <defs>
         <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="1" fill="var(--line-strong)" />
@@ -243,7 +243,7 @@ function Architecture() {
       {/* zone headers + ICM bridge */}
       <g fontFamily="var(--mono)" fontSize="10.5" letterSpacing=".1em">
         <rect x={COL[0]} y={28} width={8} height={8} fill="var(--text)" />
-        <text x={COL[0] + 16} y={36} fill="var(--text-2)">{t("SOVEREIGN L1")}</text>
+        <text x={COL[0] + 16} y={36} fill="var(--text-2)">{t("AVALANCHE L1")}</text>
         <rect x={COL[2]} y={28} width={8} height={8} fill="var(--brand)" />
         <text x={COL[2] + 16} y={36} fill="var(--text-2)">{t("AVALANCHE C-CHAIN")}</text>
         <text x={BRIDGE_X} y={36} textAnchor="middle" fill="var(--text-3)">{t("AVALANCHE ICM")}</text>

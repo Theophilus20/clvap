@@ -50,7 +50,7 @@ Implementiert `INativeSendAndCallReceiver.receiveTokens` (ICTT) und `ITeleporter
 
 ### ContributionRegistry
 
-Die kanonische Datenschicht. `recordContribution` und `recordConfig` sind auf `WRITER_ROLE` beschränkt, also den Receiver. Receiver lassen sich austauschen, ohne den Verlauf zu verlieren.
+Der On-Chain-Nachweis aller Beiträge. `recordContribution` und `recordConfig` sind auf `WRITER_ROLE` beschränkt, also den Receiver. Receiver lassen sich austauschen, ohne den Verlauf zu verlieren.
 
 ## Nachrichtenformat
 

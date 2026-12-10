@@ -20,4 +20,4 @@ Optionally your module does, through `relayerFee`, deducted from each flush. Fee
 With Chainlink AVAX / USD on the C-Chain at the time of receipt. If the feed is stale, the registry records $0 for that contribution and the AVAX still flows.
 
 ### Is the dashboard's data real?
-In **Simulation** mode it shows a deterministic model with fictional L1s. Pointed at a chain, it reads the canonical `ContributionRegistry` directly.
+In **Simulation** mode it shows a deterministic model with fictional L1s. Pointed at a chain, it reads the deployed `ContributionRegistry` directly.

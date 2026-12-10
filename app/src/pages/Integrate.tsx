@@ -7,9 +7,9 @@ import { SINKS, type Split } from "../lib/types";
 import { msg, useT } from "../lib/i18n";
 
 const STRATEGIES: { id: string; split: Split; desc: string }[] = [
-  { id: "BURN", split: { burn: 10000, stake: 0, lock: 0, treasury: 0 }, desc: msg("Maximum permanent scarcity") },
+  { id: "BURN", split: { burn: 10000, stake: 0, lock: 0, treasury: 0 }, desc: msg("Permanently reduce AVAX supply") },
   { id: "STAKE", split: { burn: 0, stake: 10000, lock: 0, treasury: 0 }, desc: msg("Protocol-owned security") },
-  { id: "TIMELOCK", split: { burn: 0, stake: 0, lock: 10000, treasury: 0 }, desc: msg("Scarcity with optionality") },
+  { id: "TIMELOCK", split: { burn: 0, stake: 0, lock: 10000, treasury: 0 }, desc: msg("Take AVAX out of circulation for a set term") },
   { id: "TREASURY", split: { burn: 0, stake: 0, lock: 0, treasury: 10000 }, desc: msg("Fund the ecosystem") },
   { id: "HYBRID", split: { burn: 5000, stake: 3000, lock: 2000, treasury: 0 }, desc: msg("Custom allocation vector") },
 ];
@@ -111,7 +111,7 @@ accrualModule.executeConfig();            // permissionless after the delay`;
       <Reveal>
         <span className="label">{t("Integrate · about 30 minutes for EVM L1s")}</span>
         <h1 className="h-page" style={{ marginTop: 16 }}>{t("Integrate your L1")}</h1>
-        <p className="lede">{t("Configure your Accrual Module and get deployment code ready to paste. Your L1 keeps its own gas token and its sovereignty. CLVAP only sees the share of revenue you choose to route.")}</p>
+        <p className="lede">{t("Configure your Accrual Module and copy the deployment code. Your L1 keeps its own gas token and its own governance. The protocol only receives the share of revenue you choose to route.")}</p>
       </Reveal>
 
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 380px) minmax(0, 1fr)", gap: 14, marginTop: 28 }} className="split-grid">

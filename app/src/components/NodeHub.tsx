@@ -49,7 +49,7 @@ function NodeHubMobile() {
   const inputs = LEFT.flatMap((r) => r.tags);
   const outputs = RIGHT.flatMap((r) => r.tags);
   return (
-    <div className="hub-m" role="img" aria-label={t("Revenue sources flow into the CLVAP core, then out to AVAX sinks")}>
+    <div className="hub-m" role="img" aria-label={t("Revenue flows from each L1 into the protocol, then out to burn, stake, lock and treasury")}>
       <div className="hub-m-tags">{inputs.map((x) => <span key={x} className="tag">{t(x)}</span>)}</div>
       <div className="hub-m-rail"><i /><i /></div>
       <div className="hub-m-cap">
@@ -90,7 +90,7 @@ function NodeHubWide() {
   };
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }} role="img" aria-label={t("Revenue sources flow into the CLVAP core, then out to AVAX sinks")}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }} role="img" aria-label={t("Revenue flows from each L1 into the protocol, then out to burn, stake, lock and treasury")}>
       <defs>
         <filter id="capShadow" x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow dx="0" dy="8" stdDeviation="10" floodOpacity=".14" />

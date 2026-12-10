@@ -4,22 +4,38 @@ order: 1
 ---
 # Einführung
 
-CLVAP, das **Cross-L1 Value Accrual Protocol** (Protokoll zur L1-übergreifenden Wertakkumulation), ermöglicht jeder souveränen Avalanche-L1, einen per Governance festgelegten Anteil ihrer Einnahmen an AVAX-Ziele im Primary Network zu leiten: **Burn**, **Stake**, **Lock** oder **Treasury**.
+CLVAP (Cross-L1 Value Accrual Protocol) ist eine Reihe von Smart Contracts, die einen Teil der Einnahmen einer Avalanche-L1 an AVAX weiterleitet.
 
-Avalanche skaliert horizontal. Jede L1 kann ihren eigenen Gas-Token verwenden, sodass die wirtschaftliche Aktivität auf einer L1 enorm wachsen kann, ohne nennenswerte Nachfrage nach AVAX zu erzeugen. CLVAP schließt diese Lücke mit einem einzigen, freiwilligen Protokoll aus nativen Avalanche-Bausteinen.
+Jede Avalanche-L1 kann ihren eigenen Gas-Token verwenden, sodass man eine L1 nutzen kann, ohne je AVAX zu halten. CLVAP gibt einer L1 die Möglichkeit, stattdessen einen Teil ihrer Einnahmen an AVAX weiterzugeben. Die Governance der L1 legt den Anteil fest, zwischen 1 % und 20 %, und bestimmt, wohin das AVAX geht:
 
-> L1-Wachstum wird zu AVAX-Knappheit: messbar, on-chain und komponierbar.
+- **Burn:** dauerhaft aus dem Angebot entfernt.
+- **Stake:** über Liquid Staking gestakt, was das Primary Network mit absichert.
+- **Lock:** für 1, 2 oder 4 Jahre in einem Timelock gehalten.
+- **Treasury:** an eine Treasury gesendet, die von der Governance verwaltet wird.
 
-## So funktioniert es in einem Absatz
+Die Teilnahme ist freiwillig. CLVAP nutzt nur die native Interoperabilität von Avalanche: ICM, Teleporter und ICTT.
 
-Ein **Accrual-Modul** auf der L1 behält `rateBps` jedes Einnahmenstroms ein und leitet den Rest an die Treasury der L1 weiter. Akkumulierte Token werden über freigegebene DEX-Adapter oder über Dutch-Auction-Intents, die Solver ausführen, in AVAX konvertiert. Anschließend sendet ein erlaubnisfreies `flush()` dieses AVAX **zusammen mit** seiner Routing-Payload in einem einzigen ICTT `sendAndCall` an die C-Chain. Der **CLVAP-Receiver** authentifiziert die Lieferung und teilt sie atomar auf die Ziele auf, und das **Beitragsregister** erfasst sie mit Replay-Schutz und gleitenden Zeitfenstern.
+## So funktioniert es
 
-## Warum das Design Vertrauen minimiert
+Eine CLVAP-Integration besteht aus drei Teilen:
 
-- **Beträge werden geliefert, nicht gemeldet.** Der Receiver verbucht den `msg.value`, den das vertrauenswürdige ICTT-Token-Home freigibt, niemals eine Zahl in einer Nachricht.
-- **Die Authentifizierung stammt aus nativen Bausteinen.** Quell-Chain, Ursprungsmodul und Token-Transferrer werden gegen das Register geprüft, und ICM bestätigt sie mit BLS-Signaturen der Validatoren der L1.
-- **Änderungen sind glaubwürdig.** Accrual-Raten bleiben innerhalb unveränderlicher Grenzen (1–20 %), Änderungen warten einen siebentägigen On-Chain-Timelock ab, und jede Änderung wird per Teleporter an die C-Chain gemeldet.
-- **Wert geht nie verloren.** Eine abgelehnte Lieferung fällt an die CLVAP-Treasury zurück, ohne verbucht zu werden.
+- **Accrual Module (auf der L1):** behält den vereinbarten Anteil jeder Einnahme und sendet den Rest an die Treasury der L1.
+- **CLVAP Receiver (auf der C-Chain):** prüft jede Lieferung und teilt das AVAX auf Burn, Stake, Lock und Treasury auf.
+- **Contribution Registry (auf der C-Chain):** erfasst jeden Beitrag. Andere Verträge und Apps können es lesen.
+
+Eine Zahlung durchläuft vier Schritte:
+
+1. Das Accrual Module behält `rateBps` jeder Einnahme ein.
+2. Es tauscht die einbehaltenen Token in AVAX, über einen freigegebenen DEX-Adapter oder eine Dutch Auction, die Solver ausführen.
+3. Jeder kann `flush()` aufrufen. Das sendet das AVAX und seine Routing-Anweisungen in einem einzigen ICTT `sendAndCall` an die C-Chain.
+4. Der Receiver prüft die Lieferung und teilt das AVAX in einer Transaktion auf, und das Register erfasst sie.
+
+## Sicherheitsmodell
+
+- **Beträge:** Der Receiver zählt das AVAX, das tatsächlich ankommt (`msg.value` vom vertrauenswürdigen ICTT-Token-Home). Einem Betrag, der in einer Nachricht steht, vertraut er nie.
+- **Absenderprüfung:** Quell-Chain, sendendes Modul und Token-Transferrer müssen registriert sein. ICM belegt die Herkunft einer Nachricht mit BLS-Signaturen der Validatoren der L1.
+- **Ratenänderungen:** Raten müssen zwischen 1 % und 20 % liegen. Eine Änderung wartet sieben Tage in einem On-Chain-Timelock und wird per Teleporter an die C-Chain gemeldet.
+- **Abgelehnte Lieferungen:** Lehnt der Receiver eine Lieferung ab, geht das AVAX an die CLVAP-Treasury und zählt nicht als Beitrag.
 
 ## Nächste Schritte
 

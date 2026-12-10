@@ -29,10 +29,10 @@
 
 ---
 
-Avalanche scales horizontally through sovereign L1s. An L1 that uses its own gas token can grow a large economy while creating almost no demand for AVAX. **CLVAP** closes that gap: an opt-in protocol through which any L1 routes a governance-set share of its revenue to AVAX sinks on the Primary Network (**burn**, **stake**, **lock** or **treasury**), built entirely on native Avalanche interop (ICM, Teleporter, ICTT).
+**CLVAP** (Cross-L1 Value Accrual Protocol) is a set of smart contracts that sends a share of an Avalanche L1's revenue to AVAX. Each L1 can use its own gas token, so people can use an L1 without ever holding AVAX. With CLVAP, the L1's governance picks a share of revenue (1–20%) to send to the C-Chain, where the AVAX is burned, staked, locked or sent to a treasury. Joining is optional, and the protocol uses only Avalanche's native interoperability (ICM, Teleporter, ICTT).
 
 > [!IMPORTANT]
-> CLVAP is production-grade and extensively tested, but it has **not yet had an independent security audit**. Do not route meaningful value through it until one is complete. See [Security](#security).
+> CLVAP has a full test suite and a completed internal review, but it has **not yet had an independent security audit**. Do not route meaningful value through it until one is complete. See [Security](#security).
 
 ## Contents
 
@@ -52,7 +52,7 @@ Avalanche scales horizontally through sovereign L1s. An L1 that uses its own gas
 
 ```mermaid
 flowchart LR
-  subgraph L1["Sovereign L1"]
+  subgraph L1["Avalanche L1"]
     R[Revenue<br/>gas fees · app revenue · MEV] --> M[AccrualModule<br/>keeps rateBps]
     M -->|rest| T1[L1 treasury]
     M -->|convert| C[DEX adapter / Dutch auction]
@@ -68,11 +68,11 @@ flowchart LR
   end
 ```
 
-1. **Amounts are delivered, not reported.** AVAX and its routing payload travel in a single ICTT `sendAndCall`. The receiver credits the `msg.value` released by the trusted token home, never a number inside a message.
-2. **Layered authentication.** Trusted token home, registered and active source chain (BLS-attested by ICM), registered module as origin sender, registered AVAX remote as transferrer. A rejected delivery falls back to the treasury, uncredited.
-3. **Every strategy is an allocation vector** `(burn, stake, lock, treasury)`, split atomically with rounding dust going to the heaviest sink. Invariant tests prove each credited AVAX reached exactly one sink.
-4. **Credible changes.** Rates sit inside immutable 1–20% bounds, changes wait behind a ≥ 7-day on-chain timelock and are announced over Teleporter, and every admin transfer takes two steps with a 2-day delay.
-5. **The oracle never blocks value.** A stale Chainlink round records $0 and the AVAX still reaches its sinks.
+1. **Amounts.** AVAX and its routing instructions travel together in one ICTT `sendAndCall`. The receiver counts the `msg.value` released by the trusted token home and never trusts an amount written in a message.
+2. **Sender checks.** The token home must be trusted, the source chain registered and active (ICM attests it with BLS signatures), the origin sender a registered module, and the transferrer a registered AVAX remote. If a check fails, the AVAX goes to the treasury and isn't counted.
+3. **Allocation.** Every strategy is a `(burn, stake, lock, treasury)` vector, split in one transaction, with any rounding remainder going to the largest share. Invariant tests check that each counted AVAX reached exactly one destination.
+4. **Rate changes.** Rates must stay within 1–20%. A change waits at least 7 days in an on-chain timelock and is announced over Teleporter. Admin transfers take two steps with a 2-day delay.
+5. **Price feed.** USD values come from Chainlink and are for accounting only. If the feed is stale, the registry records $0 and the AVAX still reaches its destinations.
 
 The full design is in [docs/architecture.md](docs/architecture.md).
 

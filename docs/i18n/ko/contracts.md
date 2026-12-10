@@ -37,7 +37,7 @@ Solidity 0.8.28, OpenZeppelin 5, IR 경유 컴파일. 관리자가 있는 모든
 
 ### StrategyRouter
 
-`execute(sourceChainId, packedSplit, lockTier)`는 `CALLER_ROLE`을 가진 주소, 즉 리시버만 호출할 수 있으며, 싱크별 정확한 금액을 반환합니다.
+`execute(sourceChainId, packedSplit, lockTier)`는 `CALLER_ROLE`을 가진 주소, 즉 리시버만 호출할 수 있으며, 목적지별 정확한 금액을 반환합니다.
 
 ### 실행기
 
@@ -50,7 +50,7 @@ Solidity 0.8.28, OpenZeppelin 5, IR 경유 컴파일. 관리자가 있는 모든
 
 ### ContributionRegistry
 
-표준 데이터 계층입니다. `recordContribution`과 `recordConfig`는 `WRITER_ROLE`, 즉 리시버만 호출할 수 있습니다. 기록을 잃지 않고 리시버를 교체할 수 있습니다.
+프로토콜의 모든 기여를 기록하는 온체인 원장입니다. `recordContribution`과 `recordConfig`는 `WRITER_ROLE`, 즉 리시버만 호출할 수 있습니다. 기록을 잃지 않고 리시버를 교체할 수 있습니다.
 
 ## 와이어 포맷
 

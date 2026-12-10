@@ -30,7 +30,7 @@ const STATUS = [
   msg("Resolving C-Chain · blockchain 0x0427…d652"),
   msg("Authenticating ICM · Teleporter v1"),
   msg("Reading Contribution Registry"),
-  msg("Indexing sovereign L1s"),
+  msg("Loading L1 data"),
   msg("Compounding into AVAX"),
 ];
 

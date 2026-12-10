@@ -65,8 +65,20 @@ function ChunkError() {
   );
 }
 
+// Tab titles; they match the prerendered pages (scripts/prerender.mjs). Docs and legal pages set their own.
+const FULL_TITLE = "CLVAP · Cross-L1 Value Accrual Protocol";
+const TITLES: Record<string, string> = {
+  "/protocol": "How the protocol works", "/integrate": "Integrate your L1", "/leaderboard": "Contribution leaderboard",
+  "/simulator": "Simulator", "/status": "Status", "/brand": "Brand", "/support": "Support",
+};
+
 function AnimatedRoutes() {
   const location = useLocation();
+  useEffect(() => {
+    const p = location.pathname.replace(/\/+$/, "") || "/";
+    if (p.startsWith("/docs") || p.startsWith("/legal")) return;
+    document.title = TITLES[p] ? `${TITLES[p]} · CLVAP` : FULL_TITLE;
+  }, [location.pathname]);
   const key = location.pathname.startsWith("/docs") ? "/docs" : location.pathname;
   return (
     <AnimatePresence mode="wait">

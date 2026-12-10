@@ -14,6 +14,8 @@ const PORT = Number(process.env.PORT ?? 8080);
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
   ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".ico": "image/x-icon",
+  ".jpg": "image/jpeg", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8", ".webmanifest": "application/manifest+json",
 };
 // Content Security Policy: same-origin by default. RPC_ORIGIN lets Live mode reach a chain RPC;
 // Turnstile (optional) needs its script and frame origin.
@@ -45,7 +47,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 // Text assets are compressed once (off the main thread) and cached: dist/ is immutable at runtime.
 const ASSETS = join(DIST, "assets") + sep;
-const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg", ".json"]);
+const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg", ".json", ".txt", ".xml", ".md"]);
 const brotli = promisify(brotliCompress);
 const gzipAsync = promisify(gzip);
 const compressed = new Map<string, Promise<Buffer>>();
@@ -64,8 +66,11 @@ function compressedFile(file: string, encoding: "br" | "gzip"): Promise<Buffer> 
 function resolveFile(url: string): { file: string; found: boolean } {
   const path = normalize(decodeURIComponent(url.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
   const file = join(DIST, path);
-  const found = file.startsWith(DIST + sep) && existsSync(file) && !statSync(file).isDirectory();
-  return { file, found };
+  const isFile = (f: string) => f.startsWith(DIST + sep) && existsSync(f) && !statSync(f).isDirectory();
+  if (isFile(file)) return { file, found: true };
+  // prerendered routes: /docs/architecture → dist/docs/architecture.html (same as Vercel's cleanUrls)
+  if (!extname(file) && isFile(`${file}.html`)) return { file: `${file}.html`, found: true };
+  return { file, found: false };
 }
 
 createServer(async (req, res) => {

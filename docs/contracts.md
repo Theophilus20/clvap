@@ -37,20 +37,20 @@ Implements `INativeSendAndCallReceiver.receiveTokens` (ICTT) and `ITeleporterRec
 
 ### StrategyRouter
 
-`execute(sourceChainId, packedSplit, lockTier)` can only be called by holders of `CALLER_ROLE`, which is the receiver. It returns the exact per-sink amounts.
+`execute(sourceChainId, packedSplit, lockTier)` can only be called by holders of `CALLER_ROLE`, which is the receiver. It returns the exact amount sent to each destination.
 
 ### Executors
 
 | Contract | Behaviour |
 |---|---|
-| `BurnExecutor` | Moves AVAX into `0x0100000000000000000000000000000000000000`, the C-Chain blackhole, through a self-destructing incinerator. If that path ever fails, it burns to the keyless `0x…dEaD` sink instead of reverting |
+| `BurnExecutor` | Moves AVAX into `0x0100000000000000000000000000000000000000`, the C-Chain blackhole, through a self-destructing incinerator. If that path ever fails, it burns to the keyless `0x…dEaD` address instead of reverting |
 | `StakeExecutor` | `submit()` into liquid staking (sAVAX on mainnet). It has no withdrawal path, so the stake is permanently protocol-owned. If staking is paused, the AVAX is held as `pendingStake` (tracked per L1) and anyone can call `stakePending(sourceChainId)` later |
 | `TimelockExecutor` | Per-contribution locks of 1, 2 or 4 years. `release(id)` is permissionless after maturity |
 | `TreasuryExecutor` | Forwards to the governed treasury |
 
 ### ContributionRegistry
 
-The canonical data layer. `recordContribution` and `recordConfig` are restricted to `WRITER_ROLE`, which is the receiver. Receivers can rotate without losing history.
+The protocol's on-chain record of every contribution. `recordContribution` and `recordConfig` are restricted to `WRITER_ROLE`, which is the receiver. Receivers can rotate without losing history.
 
 ## Wire format
 

@@ -4,7 +4,7 @@ order: 5
 ---
 # Integrationsleitfaden
 
-Dieser Leitfaden richtet sich an L1-Teams. CLVAP verlangt nie, dass Sie Ihren Gas-Token wechseln oder Souveränität aufgeben: Sie bestimmen, welcher Anteil der Einnahmen wohin fließt.
+Dieser Leitfaden richtet sich an L1-Teams. Sie behalten Ihren Gas-Token und Ihre Governance. Sie bestimmen, welcher Anteil der Einnahmen wohin fließt.
 
 ## Voraussetzungen
 
@@ -51,9 +51,9 @@ Die CLVAP-Governance registriert über ihren Timelock Ihre Blockchain-ID, Ihr Mo
 
 | Ziel | Empfohlene Strategie |
 |---|---|
-| Maximale AVAX-Knappheit | `BURN` 100 % |
+| AVAX-Angebot dauerhaft verringern | `BURN` 100 % |
 | Netzwerksicherheit und Rendite | `STAKE` 100 % (protokolleigenes sAVAX) |
-| Knappheit mit Optionalität | `TIMELOCK` mit 2 oder 4 Jahren |
+| AVAX für eine feste Laufzeit aus dem Umlauf nehmen | `TIMELOCK` mit 2 oder 4 Jahren |
 | Ausgewogen | `HYBRID` 60 / 20 / 20 / 0 |
 
 Raten müssen zwischen 1 % und 20 % liegen. Änderungen warten mindestens sieben Tage, bevor sie gelten, damit Ihre Community und das Ökosystem sie kommen sehen.

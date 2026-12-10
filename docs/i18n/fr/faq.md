@@ -20,4 +20,4 @@ Votre module, si vous le souhaitez, via `relayerFee`, déduit de chaque envoi. L
 Avec le flux Chainlink AVAX / USD de la C-Chain au moment de la réception. Si le flux est obsolète, le registre enregistre 0 $ pour cette contribution et l’AVAX continue de circuler.
 
 ### Les données du tableau de bord sont-elles réelles ?
-En mode **Simulation**, il affiche un modèle déterministe avec des L1 fictifs. Connecté à une chaîne, il lit directement le `ContributionRegistry` canonique.
+En mode **Simulation**, il affiche un modèle déterministe avec des L1 fictifs. Connecté à une chaîne, il lit directement le `ContributionRegistry` déployé.

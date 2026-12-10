@@ -50,7 +50,7 @@ Implementa `INativeSendAndCallReceiver.receiveTokens` (ICTT) e `ITeleporterRecei
 
 ### ContributionRegistry
 
-A camada de dados canônica. `recordContribution` e `recordConfig` são restritas a `WRITER_ROLE`, ou seja, o receptor. Os receptores podem ser trocados sem perder o histórico.
+O registro on-chain de todas as contribuições. `recordContribution` e `recordConfig` são restritas a `WRITER_ROLE`, ou seja, o receptor. Os receptores podem ser trocados sem perder o histórico.
 
 ## Formato da mensagem
 

@@ -7,7 +7,7 @@ order: 3
 CLVAP has two halves joined by Avalanche's native interoperability layer.
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -27,19 +27,19 @@ CLVAP has two halves joined by Avalanche's native interoperability layer.
 4. **Transport.** `flush()` is permissionless once a threshold or interval is met. It calls ICTT `sendAndCall`, which burns the AVAX remote on the L1. The C-Chain `NativeTokenHome` then releases native AVAX to the receiver together with the payload.
 5. **Authenticate.** The receiver checks four things: a trusted token home, a registered and active `sourceBlockchainID`, the registered module as `originSenderAddress`, and the registered AVAX remote as `originTokenTransferrerAddress`.
 6. **Execute.** The router splits by the allocation vector. Burn sends to the coreth blackhole `0x0100…0000`, stake mints protocol-owned sAVAX, lock holds AVAX for 1, 2 or 4 years, and treasury forwards to governance.
-7. **Record.** The registry stores a nonce nullifier, lifetime AVAX and USD, per-sink totals, daily ring-buffer windows, and an ICM-authenticated rate log.
+7. **Record.** The registry stores a nonce nullifier, lifetime AVAX and USD, per-destination totals, daily ring-buffer windows, and an ICM-authenticated rate log.
 
 ## Strategies are allocation vectors
 
-Every strategy is a `(burn, stake, lock, treasury)` vector in basis points summing to 10,000, packed into a `uint64` alongside the rate. `BURN`, `STAKE`, `TIMELOCK` and `TREASURY` are pure vectors, and `HYBRID` is any mix. The router assigns rounding dust to the heaviest sink, so `burned + staked + locked + treasury == msg.value` always holds. Fuzz and invariant tests check this property.
+Every strategy is a `(burn, stake, lock, treasury)` vector in basis points summing to 10,000, packed into a `uint64` alongside the rate. `BURN`, `STAKE`, `TIMELOCK` and `TREASURY` are pure vectors, and `HYBRID` is any mix. The router gives any rounding remainder to the largest share, so `burned + staked + locked + treasury == msg.value` always holds. Fuzz and invariant tests check this property.
 
 ## Data layer
 
-The registry keeps a 384-slot daily ring buffer per L1, plus one for the whole ecosystem. That gives O(1) writes and composable views:
+The registry keeps a 384-slot daily ring buffer per L1, plus one for the whole ecosystem. That gives O(1) writes and views that any contract can read:
 
 | View | Returns |
 |---|---|
-| `stats(id)` | lifetime AVAX / USD, per-sink totals, contribution count |
+| `stats(id)` | lifetime AVAX / USD, per-destination totals, contribution count |
 | `windowTotals(id, days)` | rolling 1–365 day totals |
 | `dailySeries(id, days)` | chart-ready daily series |
 | `leaderboard(days, limit)` | ranked standings, with `days = 0` for lifetime |

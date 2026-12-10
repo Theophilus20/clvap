@@ -7,7 +7,7 @@ order: 3
 CLVAP se compose de deux parties reliées par la couche d’interopérabilité native d’Avalanche.
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -35,7 +35,7 @@ Chaque stratégie est un vecteur `(burn, stake, lock, treasury)` en points de ba
 
 ## Couche de données
 
-Le registre conserve un tampon circulaire quotidien de 384 emplacements par L1, plus un pour tout l’écosystème. Cela permet des écritures en O(1) et des vues composables :
+Le registre conserve un tampon circulaire quotidien de 384 emplacements par L1, plus un pour tout l’écosystème. Cela permet des écritures en O(1) et des vues lisibles par n’importe quel contrat :
 
 | Vue | Renvoie |
 |---|---|

@@ -4,7 +4,7 @@ order: 5
 ---
 # Guia de integração
 
-Este guia é para equipes de L1. O CLVAP nunca pede que você troque o token de gás ou abra mão da soberania: você escolhe qual parte da receita enviar e para onde.
+Este guia é para equipes de L1. Você mantém seu token de gás e sua governança. Você escolhe qual parte da receita enviar e para onde.
 
 ## Pré-requisitos
 
@@ -51,9 +51,9 @@ A governança do CLVAP registra o ID da sua blockchain, o módulo e o remote de 
 
 | Objetivo | Estratégia sugerida |
 |---|---|
-| Escassez máxima de AVAX | `BURN` 100% |
+| Reduzir a oferta de AVAX de forma permanente | `BURN` 100% |
 | Segurança da rede e rendimento | `STAKE` 100% (sAVAX próprio do protocolo) |
-| Escassez com opcionalidade | `TIMELOCK` de 2 ou 4 anos |
+| Tirar AVAX de circulação por um prazo fixo | `TIMELOCK` de 2 ou 4 anos |
 | Equilibrada | `HYBRID` 60 / 20 / 20 / 0 |
 
 As taxas precisam ficar entre 1% e 20%. As mudanças esperam pelo menos sete dias para valer, para que sua comunidade e o ecossistema possam se preparar.

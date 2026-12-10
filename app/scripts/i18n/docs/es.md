@@ -5,22 +5,38 @@ order: 1
 ---
 # Introducción
 
-CLVAP, el **Cross-L1 Value Accrual Protocol** (protocolo de acumulación de valor entre L1), permite que cualquier L1 soberana de Avalanche envíe una parte de sus ingresos, fijada por su gobernanza, a destinos de AVAX en la red primaria: **quema**, **staking**, **bloqueo** o **tesorería**.
+CLVAP (Cross-L1 Value Accrual Protocol) es un conjunto de contratos inteligentes que envía una parte de los ingresos de una L1 de Avalanche a AVAX.
 
-Avalanche escala de forma horizontal. Cada L1 puede usar su propio token de gas, así que la actividad económica de una L1 puede crecer enormemente sin generar casi demanda de AVAX. CLVAP cierra esa brecha con un único protocolo voluntario construido con componentes nativos de Avalanche.
+Cada L1 de Avalanche puede usar su propio token de gas, así que se puede usar una L1 sin tener nunca AVAX. CLVAP le da a una L1 una forma de pasar parte de sus ingresos a AVAX. La gobernanza de la L1 elige la proporción, entre el 1 % y el 20 %, y a dónde va el AVAX:
 
-> El crecimiento de las L1 se convierte en escasez de AVAX: medible, on-chain y componible.
+- **Quema:** se retira de la oferta para siempre.
+- **Staking:** se pone en staking mediante staking líquido, lo que ayuda a proteger la red primaria.
+- **Bloqueo:** se guarda en un timelock durante 1, 2 o 4 años.
+- **Tesorería:** se envía a una tesorería controlada por la gobernanza.
 
-## Cómo funciona en un párrafo
+Unirse es opcional. CLVAP usa solo la interoperabilidad nativa de Avalanche: ICM, Teleporter e ICTT.
 
-Un **módulo de acumulación** en la L1 se queda con `rateBps` de cada flujo de ingresos y envía el resto a la tesorería de la L1. Los tokens acumulados se convierten en AVAX mediante adaptadores DEX autorizados o intenciones de subasta holandesa que ejecutan los solvers. Después, un `flush()` sin permisos envía ese AVAX **junto con** su carga útil de enrutamiento a la C-Chain en un único ICTT `sendAndCall`. El **receptor de CLVAP** autentica la entrega y la reparte de forma atómica entre los destinos, y el **registro de contribuciones** la guarda con protección contra repeticiones y ventanas móviles.
+## Cómo funciona
 
-## Por qué el diseño minimiza la confianza
+Una integración de CLVAP tiene tres partes:
 
-- **Los importes se entregan, no se declaran.** El receptor acredita el `msg.value` liberado por el home de token ICTT de confianza, nunca una cifra dentro de un mensaje.
-- **La autenticación proviene de componentes nativos.** La cadena de origen, el módulo de origen y el emisor del token se comprueban contra el registro, e ICM los atestigua con firmas BLS de los validadores de la L1.
-- **Los cambios son creíbles.** Las tasas de acumulación están dentro de límites inmutables (1–20 %), los cambios esperan un timelock on-chain de siete días y cada cambio se anuncia a la C-Chain mediante Teleporter.
-- **El valor nunca se pierde.** Una entrega rechazada vuelve a la tesorería de CLVAP, sin acreditarse.
+- **Accrual Module (en la L1):** se queda con la proporción acordada de cada ingreso y envía el resto a la tesorería de la L1.
+- **CLVAP Receiver (en la C-Chain):** comprueba cada entrega y reparte el AVAX entre quema, staking, bloqueo y tesorería.
+- **Contribution Registry (en la C-Chain):** registra cada contribución. Otros contratos y aplicaciones pueden leerlo.
+
+Un pago pasa por cuatro pasos:
+
+1. El Accrual Module se queda con `rateBps` de cada ingreso.
+2. Convierte los tokens que retiene en AVAX, mediante un adaptador DEX aprobado o una subasta holandesa que ejecutan los solvers.
+3. Cualquiera puede llamar a `flush()`, que envía el AVAX y sus instrucciones de enrutamiento a la C-Chain en un único ICTT `sendAndCall`.
+4. El receptor comprueba la entrega y reparte el AVAX en una sola transacción, y el registro la guarda.
+
+## Modelo de seguridad
+
+- **Importes:** El receptor cuenta el AVAX que recibe de verdad (`msg.value` del home de token ICTT de confianza). Nunca se fía de un importe escrito en un mensaje.
+- **Comprobación del remitente:** La cadena de origen, el módulo emisor y el transferidor del token deben estar registrados. ICM demuestra de dónde viene un mensaje con firmas BLS de los validadores de la L1.
+- **Cambios de tasa:** Las tasas deben estar entre el 1 % y el 20 %. Un cambio espera siete días en un timelock on-chain y se anuncia a la C-Chain mediante Teleporter.
+- **Entregas rechazadas:** Si el receptor rechaza una entrega, el AVAX va a la tesorería de CLVAP y no cuenta como contribución.
 
 ## Siguientes pasos
 
@@ -105,7 +121,7 @@ order: 3
 CLVAP tiene dos mitades unidas por la capa de interoperabilidad nativa de Avalanche.
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -133,7 +149,7 @@ Cada estrategia es un vector `(burn, stake, lock, treasury)` en puntos básicos 
 
 ## Capa de datos
 
-El registro mantiene un búfer circular diario de 384 posiciones por L1, más otro para todo el ecosistema. Eso permite escrituras O(1) y vistas componibles:
+El registro mantiene un búfer circular diario de 384 posiciones por L1, más otro para todo el ecosistema. Eso permite escrituras O(1) y vistas que cualquier contrato puede leer:
 
 | Vista | Devuelve |
 |---|---|
@@ -197,7 +213,7 @@ Implementa `INativeSendAndCallReceiver.receiveTokens` (ICTT) e `ITeleporterRecei
 
 ### ContributionRegistry
 
-La capa de datos canónica. `recordContribution` y `recordConfig` están restringidas a `WRITER_ROLE`, es decir, al receptor. Los receptores pueden sustituirse sin perder el historial.
+El registro on-chain de todas las contribuciones. `recordContribution` y `recordConfig` están restringidas a `WRITER_ROLE`, es decir, al receptor. Los receptores pueden sustituirse sin perder el historial.
 
 ## Formato de mensaje
 
@@ -216,7 +232,7 @@ order: 5
 ---
 # Guía de integración
 
-Esta guía es para equipos de L1. CLVAP nunca te pide cambiar tu token de gas ni renunciar a tu soberanía: tú eliges qué parte de los ingresos enviar y adónde.
+Esta guía es para equipos de L1. Conservas tu token de gas y tu gobernanza. Tú eliges qué parte de los ingresos enviar y adónde.
 
 ## Requisitos previos
 
@@ -263,9 +279,9 @@ La gobernanza de CLVAP registra tu ID de blockchain, tu módulo y tu remote de A
 
 | Objetivo | Estrategia sugerida |
 |---|---|
-| Máxima escasez de AVAX | `BURN` 100 % |
+| Reducir la oferta de AVAX de forma permanente | `BURN` 100 % |
 | Seguridad de la red y rendimiento | `STAKE` 100 % (sAVAX propiedad del protocolo) |
-| Escasez con opcionalidad | `TIMELOCK` a 2 o 4 años |
+| Retirar AVAX de la circulación durante un plazo fijo | `TIMELOCK` a 2 o 4 años |
 | Equilibrada | `HYBRID` 60 / 20 / 20 / 0 |
 
 Las tasas deben estar entre el 1 % y el 20 %. Los cambios esperan al menos siete días antes de aplicarse, para que tu comunidad y el ecosistema los vean venir.
@@ -464,7 +480,7 @@ Si quieres, tu módulo, mediante `relayerFee`, que se descuenta de cada envío. 
 Con el feed de Chainlink AVAX / USD de la C-Chain en el momento de la recepción. Si el feed está obsoleto, el registro anota 0 $ para esa contribución y el AVAX sigue fluyendo.
 
 ### ¿Los datos del panel son reales?
-En modo **Simulación** muestra un modelo determinista con L1 ficticias. Conectado a una cadena, lee directamente el `ContributionRegistry` canónico.
+En modo **Simulación** muestra un modelo determinista con L1 ficticias. Conectado a una cadena, lee directamente el `ContributionRegistry` desplegado.
 
 === changelog.md ===
 ---

@@ -92,7 +92,7 @@ export function L1Detail() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: 14, marginTop: 14 }} className="split-grid">
-        <Card title={t("Daily contributions")} sub={t("Split by sink at execution time")} right={<Segmented value={range} onChange={setRange} label={t("Range")} options={rangeOptions} />}>
+        <Card title={t("Daily contributions")} sub={t("Split by destination when executed")} right={<Segmented value={range} onChange={setRange} label={t("Range")} options={rangeOptions} />}>
           <div style={{ padding: "16px 20px 14px" }}>
             <StackedArea data={l1.daily.slice(-range)} height={260} />
           </div>

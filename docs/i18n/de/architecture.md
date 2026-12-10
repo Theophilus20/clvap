@@ -7,7 +7,7 @@ order: 3
 CLVAP besteht aus zwei Hälften, die über die native Interoperabilitätsschicht von Avalanche verbunden sind.
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -35,7 +35,7 @@ Jede Strategie ist ein `(burn, stake, lock, treasury)`-Vektor in Basispunkten mi
 
 ## Datenschicht
 
-Das Register hält pro L1 einen täglichen Ringpuffer mit 384 Plätzen, dazu einen für das gesamte Ökosystem. Das ergibt O(1)-Schreibvorgänge und komponierbare Ansichten:
+Das Register hält pro L1 einen täglichen Ringpuffer mit 384 Plätzen, dazu einen für das gesamte Ökosystem. Das ergibt O(1)-Schreibvorgänge und Ansichten, die jeder Vertrag lesen kann:
 
 | Ansicht | Liefert |
 |---|---|

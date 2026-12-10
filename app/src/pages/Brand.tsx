@@ -19,7 +19,7 @@ export function Brand() {
     <div className="container" style={{ paddingTop: 56, paddingBottom: 40 }}>
       <span className="label">{t("Brand kit")}</span>
       <h1 className="h-page" style={{ marginTop: 16 }}>{t("Compound")}</h1>
-      <p className="lede">{t("Three pixel blocks grow 1 → 2 → 3 as they rise. Each is a contribution from a sovereign L1, compounding into the next until it becomes AVAX: the red block. Hover the mark to watch it re-assemble.")}</p>
+      <p className="lede">{t("Three blocks grow 1 → 2 → 3 as they rise. Each stands for one L1's contribution, and together they build up to AVAX: the red block. Hover over the mark to replay the animation.")}</p>
 
       <div className="split-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 36 }}>
         <div className="card" style={{ display: "grid", placeItems: "center", minHeight: 320 }}>

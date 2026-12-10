@@ -7,7 +7,7 @@ order: 3
 O CLVAP tem duas metades unidas pela camada de interoperabilidade nativa da Avalanche.
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -35,7 +35,7 @@ Toda estratégia é um vetor `(burn, stake, lock, treasury)` em pontos-base que 
 
 ## Camada de dados
 
-O registro mantém um buffer circular diário de 384 posições por L1, mais um para todo o ecossistema. Isso dá escritas O(1) e visões componíveis:
+O registro mantém um buffer circular diário de 384 posições por L1, mais um para todo o ecossistema. Isso dá escritas O(1) e visões que qualquer contrato pode ler:
 
 | Visão | Retorna |
 |---|---|

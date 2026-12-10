@@ -5,22 +5,38 @@ order: 1
 ---
 # Introduction
 
-CLVAP, le **Cross-L1 Value Accrual Protocol** (protocole d’accumulation de valeur inter-L1), permet à tout L1 souverain d’Avalanche d’envoyer une part de ses revenus, fixée par sa gouvernance, vers des destinations AVAX sur le réseau principal : **burn**, **staking**, **verrouillage** ou **trésorerie**.
+CLVAP (Cross-L1 Value Accrual Protocol) est un ensemble de contrats intelligents qui envoie une part des revenus d’un L1 Avalanche vers l’AVAX.
 
-Avalanche se déploie horizontalement. Chaque L1 peut utiliser son propre jeton de gas : l’activité économique d’un L1 peut donc croître énormément sans presque rien demander à l’AVAX. CLVAP comble cet écart avec un seul protocole volontaire, construit sur les briques natives d’Avalanche.
+Chaque L1 Avalanche peut utiliser son propre jeton de gas : on peut donc utiliser un L1 sans jamais détenir d’AVAX. CLVAP permet à un L1 de reverser une partie de ses revenus à l’AVAX. La gouvernance du L1 choisit la part, de 1 % à 20 %, et la destination de l’AVAX :
 
-> La croissance des L1 devient la rareté de l’AVAX : mesurable, on-chain et composable.
+- **Burn :** retiré définitivement de l’offre.
+- **Staking :** staké via le staking liquide, ce qui contribue à sécuriser le réseau principal.
+- **Verrouillage :** conservé dans un timelock pendant 1, 2 ou 4 ans.
+- **Trésorerie :** envoyé à une trésorerie contrôlée par la gouvernance.
 
-## Le fonctionnement en un paragraphe
+L’adhésion est facultative. CLVAP n’utilise que l’interopérabilité native d’Avalanche : ICM, Teleporter et ICTT.
 
-Un **module d’accumulation** sur le L1 conserve `rateBps` de chaque flux de revenus et envoie le reste à la trésorerie du L1. Les jetons accumulés sont convertis en AVAX via des adaptateurs DEX autorisés ou des intentions en enchère hollandaise exécutées par des solveurs. Ensuite, un `flush()` sans permission envoie cet AVAX **avec** sa charge utile de routage vers la C-Chain, dans un seul ICTT `sendAndCall`. Le **récepteur CLVAP** authentifie la livraison et la répartit de façon atomique entre les destinations, et le **registre des contributions** l’enregistre avec une protection contre le rejeu et des fenêtres glissantes.
+## Fonctionnement
 
-## Pourquoi la conception minimise la confiance
+Une intégration CLVAP comporte trois parties :
 
-- **Les montants sont livrés, pas déclarés.** Le récepteur crédite le `msg.value` libéré par la home de jeton ICTT de confiance, jamais un chiffre contenu dans un message.
-- **L’authentification repose sur des briques natives.** La chaîne source, le module d’origine et l’émetteur du jeton sont vérifiés auprès du registre, et ICM les atteste avec les signatures BLS des validateurs du L1.
-- **Les changements sont crédibles.** Les taux d’accumulation restent dans des limites immuables (1–20 %), les changements attendent un timelock on-chain de sept jours, et chacun est annoncé à la C-Chain via Teleporter.
-- **La valeur n’est jamais perdue.** Une livraison rejetée repart vers la trésorerie CLVAP, sans être créditée.
+- **Accrual Module (sur le L1) :** conserve la part convenue de chaque revenu et envoie le reste à la trésorerie du L1.
+- **CLVAP Receiver (sur la C-Chain) :** vérifie chaque livraison et répartit l’AVAX entre burn, staking, verrouillage et trésorerie.
+- **Contribution Registry (sur la C-Chain) :** enregistre chaque contribution. D’autres contrats et applications peuvent le lire.
+
+Un paiement passe par quatre étapes :
+
+1. L’Accrual Module conserve `rateBps` de chaque revenu.
+2. Il convertit les jetons conservés en AVAX, via un adaptateur DEX autorisé ou une enchère hollandaise exécutée par des solveurs.
+3. N’importe qui peut appeler `flush()`, qui envoie l’AVAX et ses instructions de routage vers la C-Chain en un seul ICTT `sendAndCall`.
+4. Le récepteur vérifie la livraison et répartit l’AVAX en une seule transaction, puis le registre l’enregistre.
+
+## Modèle de sécurité
+
+- **Montants :** Le récepteur compte l’AVAX qu’il reçoit réellement (`msg.value` libéré par la home de jeton ICTT de confiance). Il ne se fie jamais à un montant écrit dans un message.
+- **Vérification de l’expéditeur :** La chaîne source, le module émetteur et l’émetteur du jeton doivent être enregistrés. ICM prouve l’origine d’un message grâce aux signatures BLS des validateurs du L1.
+- **Changements de taux :** Les taux doivent rester entre 1 % et 20 %. Un changement attend sept jours dans un timelock on-chain et est annoncé à la C-Chain via Teleporter.
+- **Livraisons refusées :** Si le récepteur refuse une livraison, l’AVAX va à la trésorerie CLVAP et n’est pas compté comme contribution.
 
 ## Pour aller plus loin
 
@@ -105,7 +121,7 @@ order: 3
 CLVAP se compose de deux parties reliées par la couche d’interopérabilité native d’Avalanche.
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -133,7 +149,7 @@ Chaque stratégie est un vecteur `(burn, stake, lock, treasury)` en points de ba
 
 ## Couche de données
 
-Le registre conserve un tampon circulaire quotidien de 384 emplacements par L1, plus un pour tout l’écosystème. Cela permet des écritures en O(1) et des vues composables :
+Le registre conserve un tampon circulaire quotidien de 384 emplacements par L1, plus un pour tout l’écosystème. Cela permet des écritures en O(1) et des vues lisibles par n’importe quel contrat :
 
 | Vue | Renvoie |
 |---|---|
@@ -197,7 +213,7 @@ Implémente `INativeSendAndCallReceiver.receiveTokens` (ICTT) et `ITeleporterRec
 
 ### ContributionRegistry
 
-La couche de données canonique. `recordContribution` et `recordConfig` sont réservées à `WRITER_ROLE`, c’est-à-dire le récepteur. Les récepteurs peuvent être remplacés sans perte d’historique.
+Le registre on-chain de toutes les contributions. `recordContribution` et `recordConfig` sont réservées à `WRITER_ROLE`, c’est-à-dire le récepteur. Les récepteurs peuvent être remplacés sans perte d’historique.
 
 ## Format des messages
 
@@ -216,7 +232,7 @@ order: 5
 ---
 # Guide d’intégration
 
-Ce guide s’adresse aux équipes L1. CLVAP ne vous demande jamais de changer de jeton de gas ni de renoncer à votre souveraineté : vous choisissez la part de revenus à envoyer et sa destination.
+Ce guide s’adresse aux équipes L1. Vous gardez votre jeton de gas et votre gouvernance. Vous choisissez la part de revenus à envoyer et sa destination.
 
 ## Prérequis
 
@@ -263,9 +279,9 @@ La gouvernance CLVAP enregistre votre ID de blockchain, votre module et votre re
 
 | Objectif | Stratégie conseillée |
 |---|---|
-| Rareté maximale de l’AVAX | `BURN` 100 % |
+| Réduire durablement l’offre d’AVAX | `BURN` 100 % |
 | Sécurité du réseau et rendement | `STAKE` 100 % (sAVAX détenu par le protocole) |
-| Rareté avec option de sortie | `TIMELOCK` sur 2 ou 4 ans |
+| Retirer de l’AVAX de la circulation pour une durée fixe | `TIMELOCK` sur 2 ou 4 ans |
 | Équilibré | `HYBRID` 60 / 20 / 20 / 0 |
 
 Les taux doivent être compris entre 1 % et 20 %. Les changements attendent au moins sept jours avant de s’appliquer, afin que votre communauté et l’écosystème puissent les voir venir.
@@ -464,7 +480,7 @@ Votre module, si vous le souhaitez, via `relayerFee`, déduit de chaque envoi. L
 Avec le flux Chainlink AVAX / USD de la C-Chain au moment de la réception. Si le flux est obsolète, le registre enregistre 0 $ pour cette contribution et l’AVAX continue de circuler.
 
 ### Les données du tableau de bord sont-elles réelles ?
-En mode **Simulation**, il affiche un modèle déterministe avec des L1 fictifs. Connecté à une chaîne, il lit directement le `ContributionRegistry` canonique.
+En mode **Simulation**, il affiche un modèle déterministe avec des L1 fictifs. Connecté à une chaîne, il lit directement le `ContributionRegistry` déployé.
 
 === changelog.md ===
 ---

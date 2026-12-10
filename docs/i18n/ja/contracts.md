@@ -37,7 +37,7 @@ Solidity 0.8.28、OpenZeppelin 5、IR 経由でコンパイル。管理者を持
 
 ### StrategyRouter
 
-`execute(sourceChainId, packedSplit, lockTier)` は `CALLER_ROLE` を持つアドレス（レシーバー）だけが呼び出せ、シンク別の正確な金額を返します。
+`execute(sourceChainId, packedSplit, lockTier)` は `CALLER_ROLE` を持つアドレス（レシーバー）だけが呼び出せ、送り先別の正確な金額を返します。
 
 ### エグゼキューター
 
@@ -50,7 +50,7 @@ Solidity 0.8.28、OpenZeppelin 5、IR 経由でコンパイル。管理者を持
 
 ### ContributionRegistry
 
-正規のデータ層です。`recordContribution` と `recordConfig` は `WRITER_ROLE`（レシーバー）に限定されています。履歴を失わずにレシーバーを交換できます。
+プロトコルへのすべての貢献を記録するオンチェーンの台帳です。`recordContribution` と `recordConfig` は `WRITER_ROLE`（レシーバー）に限定されています。履歴を失わずにレシーバーを交換できます。
 
 ## ワイヤーフォーマット
 

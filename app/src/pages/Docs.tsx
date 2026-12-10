@@ -14,6 +14,7 @@ export function Docs() {
   const { hash } = useLocation();
   const idx = DOCS.findIndex((d) => d.slug === slug);
   const doc = DOCS[idx] ?? DOCS[0];
+  useEffect(() => { document.title = doc.slug ? `${doc.title} · Docs · CLVAP` : "Documentation · CLVAP"; }, [doc.slug, doc.title]);
   const prev = DOCS[idx - 1];
   const next = DOCS[idx + 1];
 

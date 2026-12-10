@@ -46,7 +46,7 @@ export function Overview() {
           </InView>
           <DotMatrix text={t("BURN.")} dot={6.5} color="var(--text)" accent={{ from: 0, to: Math.max(1, t("BURN.").length - 1), color: "var(--brand)" }} scramble />
           <p className="lede" style={{ textAlign: "center", fontSize: 16 }}>
-            {t("CLVAP joins every Avalanche L1 to one value layer: revenue in on the left, AVAX scarcity out on the right. It runs on native ICM, and the protocol accepts AVAX only as delivered tokens, never as a reported number.")}
+            {t("Revenue comes in from L1s on the left. AVAX goes out to burn, stake, lock and treasury on the right. Everything travels over Avalanche's native messaging (ICM), and only AVAX that actually arrives is counted.")}
           </p>
           <Magnetic>
             <Link to="/integrate" className="btn btn-primary btn-lg">
@@ -66,7 +66,7 @@ export function Overview() {
             <Kpi label={t("30-day growth")} value={`${g30 >= 0 ? "+" : ""}${Math.round(g30 * 100)}%`} foot={t("{n} AVAX in the last 30 days", { n: fmtAvax(d30.avax, 0) })} />
             <div style={{ padding: "26px 26px", display: "grid", alignContent: "space-between", gap: 18 }}>
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>
-                {t("{n} sovereign L1s contribute through one canonical, composable registry.", { n: top.filter((r) => r.window > 0).length })} {source === "local" ? t("Read live from your chain.") : t("Shown with fictional L1s in simulation.")}
+                {t("{n} L1s contribute through one shared on-chain registry.", { n: top.filter((r) => r.window > 0).length })} {source === "local" ? t("Read live from your chain.") : t("Shown with fictional L1s in simulation.")}
               </p>
               <Link to="/leaderboard" className="btn btn-secondary btn-sm" style={{ width: "fit-content" }}>
                 <span style={{ width: 18, height: 18, borderRadius: 5, background: "var(--ink)", display: "grid", placeItems: "center" }}><DotIcon size={10} color="var(--invert)" /></span>
@@ -83,7 +83,7 @@ export function Overview() {
           <div style={{ display: "grid", gap: 28 }}>
             <span className="label">{t("The ecosystem, rendered as value")}</span>
             <ScrollWords
-              text={t("Every island is a sovereign L1, sized by the AVAX it delivered this month. One protocol turns all of their growth into AVAX scarcity.")}
+              text={t("Each island is an L1, sized by the AVAX it delivered this month.")}
               style={{ fontSize: "clamp(28px, 3.2vw, 42px)", lineHeight: 1.12, letterSpacing: "-0.035em", fontWeight: 400 }}
             />
             <p className="muted" style={{ margin: 0, maxWidth: 380, fontSize: 14 }}>
@@ -103,7 +103,7 @@ export function Overview() {
       <section className="container section">
         <InView>
           <Card
-            title={t("AVAX contributed per day, by sink")}
+            title={t("AVAX contributed per day, by destination")}
             sub={t("Every contribution is split atomically by its L1’s allocation vector")}
             right={<Segmented value={range} onChange={setRange} label={t("Range")} options={[{ value: 30, label: t("30D") }, { value: 90, label: t("90D") }, { value: 365, label: t("1Y") }]} />}
           >
@@ -146,7 +146,7 @@ export function Overview() {
             style={{ fontSize: "clamp(30px, 3.6vw, 48px)", lineHeight: 1.08, letterSpacing: "-0.04em" }}
           />
           <p className="muted" style={{ margin: 0, fontSize: 15, maxWidth: 360, justifySelf: "end" }}>
-            {t("Opt-in, sovereign by design, governed by a timelock. L1s keep their own gas tokens and decide their own rates. CLVAP makes the value they contribute measurable and composable.")}
+            {t("Joining is optional. L1s keep their own gas tokens, set their own rates, and every rate change waits behind a timelock. Each contribution is recorded on-chain, where anyone can check it.")}
           </p>
         </div>
       </section>
@@ -198,7 +198,7 @@ function Hero() {
           style={{ position: "absolute", right: "clamp(20px, 3.4vw, 44px)", bottom: "clamp(20px, 4vh, 40px)", width: "min(330px, 80vw)", pointerEvents: "none", display: "grid", gap: 14 }}
         >
           <p ref={footRef as React.RefObject<HTMLParagraphElement>} style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "var(--text)" }}>
-            {t("Helping sovereign L1s route a share of their revenue into AVAX burn, stake and lock sinks. Every contribution is delivered on-chain, not reported.")}
+            {t("Helping Avalanche L1s route a share of their revenue into AVAX: burned, staked or locked, with every contribution settled on-chain.")}
           </p>
           <AnimatePresence mode="popLayout">
             {latest && l1 && (

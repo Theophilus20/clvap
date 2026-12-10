@@ -20,4 +20,4 @@ Si quieres, tu módulo, mediante `relayerFee`, que se descuenta de cada envío. 
 Con el feed de Chainlink AVAX / USD de la C-Chain en el momento de la recepción. Si el feed está obsoleto, el registro anota 0 $ para esa contribución y el AVAX sigue fluyendo.
 
 ### ¿Los datos del panel son reales?
-En modo **Simulación** muestra un modelo determinista con L1 ficticias. Conectado a una cadena, lee directamente el `ContributionRegistry` canónico.
+En modo **Simulación** muestra un modelo determinista con L1 ficticias. Conectado a una cadena, lee directamente el `ContributionRegistry` desplegado.

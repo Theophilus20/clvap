@@ -4,7 +4,7 @@ order: 5
 ---
 # Integration guide
 
-This guide is for L1 teams. CLVAP never asks you to change your gas token or give up sovereignty: you choose the share of revenue to route and where it goes.
+This guide is for L1 teams. You keep your gas token and your governance. You choose how much revenue to route and where it goes.
 
 ## Prerequisites
 
@@ -51,9 +51,9 @@ CLVAP governance registers your blockchain ID, module and AVAX remote through it
 
 | Goal | Suggested strategy |
 |---|---|
-| Maximum AVAX scarcity | `BURN` 100% |
+| Permanently reduce AVAX supply | `BURN` 100% |
 | Network security and yield | `STAKE` 100% (protocol-owned sAVAX) |
-| Scarcity with optionality | `TIMELOCK` with a 2y or 4y tier |
+| Take AVAX out of circulation for a set term | `TIMELOCK` with a 2y or 4y tier |
 | Balanced | `HYBRID` 60 / 20 / 20 / 0 |
 
 Rates must sit between 1% and 20%. Changes wait at least seven days before they apply, so your community and the ecosystem can see them coming.

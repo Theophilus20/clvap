@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { legalFor, useDocsLocale } from "../lib/docs";
 import { Markdown } from "../lib/markdown";
@@ -9,6 +10,7 @@ export function Legal() {
   const ready = useDocsLocale(locale);
   const LEGAL = legalFor(locale);
   const doc = LEGAL[page] ?? LEGAL.terms;
+  useEffect(() => { document.title = `${doc.title} · CLVAP`; }, [doc.title]);
   if (!ready) return <div className="container" style={{ minHeight: "70vh" }} aria-busy="true" />;
   return (
     <div className="container" style={{ paddingTop: 56, paddingBottom: 40, maxWidth: 820 }}>

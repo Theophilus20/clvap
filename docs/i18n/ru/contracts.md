@@ -50,7 +50,7 @@ Solidity 0.8.28, OpenZeppelin 5, компиляция через IR. Все ко
 
 ### ContributionRegistry
 
-Канонический слой данных. `recordContribution` и `recordConfig` доступны только `WRITER_ROLE`, то есть приёмнику. Приёмники можно заменять без потери истории.
+On-chain учёт всех вкладов. `recordContribution` и `recordConfig` доступны только `WRITER_ROLE`, то есть приёмнику. Приёмники можно заменять без потери истории.
 
 ## Формат сообщения
 

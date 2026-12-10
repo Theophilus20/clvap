@@ -53,7 +53,7 @@ export function StackedArea({
   label?: string;
 }) {
   const t = useT();
-  label = label ?? t("Daily AVAX contributed by sink");
+  label = label ?? t("Daily AVAX contributed, by destination");
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const [hidden, setHidden] = useState<Set<SinkKey>>(new Set());
   const [hover, setHover] = useState<number | null>(null);

@@ -20,4 +20,4 @@ Opcionalmente, o seu módulo, via `relayerFee`, descontado de cada envio. As tax
 Com o feed Chainlink AVAX / USD da C-Chain no momento do recebimento. Se o feed estiver desatualizado, o registro anota US$ 0 para aquela contribuição e o AVAX continua fluindo.
 
 ### Os dados do painel são reais?
-No modo **Simulação**, ele mostra um modelo determinístico com L1s fictícias. Conectado a uma rede, ele lê diretamente o `ContributionRegistry` canônico.
+No modo **Simulação**, ele mostra um modelo determinístico com L1s fictícias. Conectado a uma rede, ele lê diretamente o `ContributionRegistry` implantado.

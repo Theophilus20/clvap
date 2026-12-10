@@ -7,7 +7,7 @@ order: 3
 CLVAP 由两部分组成，通过 Avalanche 原生的互操作层连接。
 
 ```text
- SOVEREIGN L1                                         AVALANCHE C-CHAIN
+ AVALANCHE L1                                         AVALANCHE C-CHAIN
  ┌───────────────────────────────────────┐            ┌────────────────────────────────────────┐
  │ revenue ─▶ AccrualModule               │            │ NativeTokenHome                         │
  │   gas fees │ rateBps ─▶ CLVAP           │            │   └─receiveTokens{value}─▶ Receiver    │
@@ -35,7 +35,7 @@ CLVAP 由两部分组成，通过 Avalanche 原生的互操作层连接。
 
 ## 数据层
 
-注册表为每条 L1 保留一个 384 槽的每日环形缓冲区，另为整个生态保留一个。这带来 O(1) 的写入和可组合的视图：
+注册表为每条 L1 保留一个 384 槽的每日环形缓冲区，另为整个生态保留一个。这带来 O(1) 的写入和任何合约都能读取的视图：
 
 | 视图 | 返回 |
 |---|---|

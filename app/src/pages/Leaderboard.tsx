@@ -60,7 +60,7 @@ export function Leaderboard() {
         <span className="label">{t("Leaderboard")}</span>
         <h1 className="h-page" style={{ marginTop: 16 }}>{t("Contribution leaderboard")}</h1>
         <p className="lede">
-          {t("Every registered L1, ranked by the AVAX it has delivered to the Primary Network. The data comes from the canonical Contribution Registry, and other protocols can read the same scores on-chain.")}
+          {t("Every registered L1, ranked by the AVAX it has delivered to the Primary Network. Scores come straight from the on-chain Contribution Registry, so any contract can read them too.")}
         </p>
       </Reveal>
 

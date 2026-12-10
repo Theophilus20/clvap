@@ -50,7 +50,7 @@ Solidity 0.8.28、OpenZeppelin 5，经 IR 编译。所有带管理员的合约�
 
 ### ContributionRegistry
 
-规范数据层。`recordContribution` 和 `recordConfig` 仅限 `WRITER_ROLE`（即接收器）调用。接收器可以更换而不丢失历史。
+协议所有贡献的链上记录。`recordContribution` 和 `recordConfig` 仅限 `WRITER_ROLE`（即接收器）调用。接收器可以更换而不丢失历史。
 
 ## 数据格式
 

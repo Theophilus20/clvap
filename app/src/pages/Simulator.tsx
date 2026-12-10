@@ -99,7 +99,7 @@ export function Simulator() {
       <Reveal>
         <span className="label">{t("Simulator")}</span>
         <h1 className="h-page" style={{ marginTop: 16 }}>{t("Supply impact simulator")}</h1>
-        <p className="lede">{t("Model how ecosystem growth turns into AVAX scarcity. The mechanics match the contracts: revenue × accrual rate → AVAX → allocation vector, with time-locked AVAX released when it matures.")}</p>
+        <p className="lede">{t("Model how growth across L1s turns into burned, staked and locked AVAX. The mechanics match the contracts: revenue × accrual rate → AVAX → allocation vector, with time-locked AVAX released when it matures.")}</p>
       </Reveal>
 
       <div style={{ display: "grid", gridTemplateColumns: "340px minmax(0,1fr)", gap: 14, marginTop: 28 }} className="split-grid">
@@ -164,16 +164,16 @@ export function Simulator() {
             </div>
           </div>
 
-          <Card title={t("Cumulative AVAX by sink")} sub={t("Locked shows the balance still outstanding. Matured locks release to the treasury.")}>
+          <Card title={t("Cumulative AVAX by destination")} sub={t("Locked shows the balance still outstanding. Matured locks release to the treasury.")}>
             <div style={{ padding: "16px 20px 14px" }}>
-              <StackedArea data={r.points} height={320} xFormat={monthFmt} titleFormat={monthLong} showUsd={false} label={t("Cumulative AVAX by sink over the projection horizon")} />
+              <StackedArea data={r.points} height={320} xFormat={monthFmt} titleFormat={monthLong} showUsd={false} label={t("Cumulative AVAX by destination over the projection period")} />
             </div>
           </Card>
 
           <div className="card card-pad" style={{ display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 240 }}>
               <div className="card-title">{t("Ecosystem revenue routed")}</div>
-              <div className="faint" style={{ fontSize: 12.5 }}>{t("Total value captured for AVAX sinks over the horizon")}</div>
+              <div className="faint" style={{ fontSize: 12.5 }}>{t("Total AVAX burned, staked, locked or sent to treasury over the period")}</div>
             </div>
             <div className="metric-value" style={{ margin: 0, fontSize: 24 }}>{fmtUsd(r.usd)}</div>
             <div className="faint" style={{ fontSize: 12, width: "100%" }}>{t("Illustrative model, not a forecast. Circulating supply is assumed at {n}M AVAX.", { n: fmtAvax(p.supply / 1e6, 0) })}</div>

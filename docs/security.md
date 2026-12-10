@@ -47,11 +47,11 @@ An internal review in December 2026 combined static analysis, a manual line-by-l
 
 The invariant suite drives random sequences of deposits, conversions, flushes, relays and time jumps, and checks after every step that:
 
-1. Every AVAX credited in the registry reached exactly one sink.
+1. Every AVAX credited in the registry reached exactly one destination.
 2. Burned AVAX equals the blackhole's balance increase.
 3. AVAX bridged from the L1 equals AVAX credited on the C-Chain.
 4. The module's AVAX accounting equals its real token balance.
-5. The per-sink breakdown always sums to the lifetime total.
+5. The per-destination breakdown always sums to the lifetime total.
 
 ## Found by the mainnet-fork rehearsal
 

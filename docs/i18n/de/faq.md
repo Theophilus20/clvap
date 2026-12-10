@@ -20,4 +20,4 @@ Optional Ihr Modul, über `relayerFee`, das von jeder Sendung abgezogen wird. Ge
 Mit dem Chainlink-Feed AVAX / USD auf der C-Chain zum Zeitpunkt des Eingangs. Ist der Feed veraltet, verbucht das Register für diesen Beitrag 0 $, und das AVAX fließt trotzdem.
 
 ### Sind die Daten im Dashboard echt?
-Im Modus **Simulation** zeigt es ein deterministisches Modell mit fiktiven L1s. Mit einer Chain verbunden, liest es direkt die kanonische `ContributionRegistry`.
+Im Modus **Simulation** zeigt es ein deterministisches Modell mit fiktiven L1s. Mit einer Chain verbunden, liest es direkt die bereitgestellte `ContributionRegistry`.
