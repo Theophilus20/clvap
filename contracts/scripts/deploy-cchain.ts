@@ -54,7 +54,8 @@ let liquidStaking = addressEnv("LIQUID_STAKING") ?? preset.liquidStaking;
 if (liquidStaking) await checks.symbol("Liquid staking token", liquidStaking, env("LIQUID_STAKING_SYMBOL", "sAVAX")!);
 if (!fork) {
   const isSafe = await checks.isContract(multisig);
-  checks.assert("Admin multisig is a contract", isSafe || env("ALLOW_EOA_ADMIN") === "1", multisig);
+  if (isSafe) checks.assert("Admin multisig is a contract", true, multisig);
+  else checks.assert(env("ALLOW_EOA_ADMIN") === "1" ? "Admin is a wallet (ALLOW_EOA_ADMIN=1, testnet only)" : "Admin multisig is a contract", env("ALLOW_EOA_ADMIN") === "1", multisig);
 }
 for (const h of tokenHomes) await checks.hasCode("AVAX NativeTokenHome", h);
 checks.assert("Timelock delay", chainId !== 43114 || timelockDelay >= 86400, `${timelockDelay}s`);
@@ -98,7 +99,8 @@ await wait(await registry.write.revokeRole([await registry.read.GOVERNOR_ROLE(),
 for (const h of tokenHomes) await wait(await receiver.write.setTokenHome([h, true]));
 const GUARDIAN = await receiver.read.GUARDIAN_ROLE();
 await wait(await receiver.write.grantRole([GUARDIAN, multisig]));
-await wait(await receiver.write.revokeRole([GUARDIAN, me]));
+// On testnets the multisig can be the deployer's own wallet: revoking would then remove the role it just got.
+if (multisig.toLowerCase() !== me.toLowerCase()) await wait(await receiver.write.revokeRole([GUARDIAN, me]));
 
 console.log("Starting two-step admin transfer to the timelock");
 const owned = [registry, router, receiver, burnEx, stakeEx, lockEx, treasuryEx];

@@ -1,0 +1,30 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "fork": false,
+  "deployedAt": "2026-12-10T01:12:56.665Z",
+  "deployer": "0xbb3d1d344997f3e7dc6eef209a051bd50e56d19b",
+  "multisig": "0xBB3d1D344997f3E7dc6eef209A051Bd50e56d19b",
+  "cChainBlockchainId": "0x7fc93d85c6d62c5b2ac0b519c87010ea5294012d1e407030d6acd0021cac10d5",
+  "external": {
+    "teleporter": "0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf",
+    "avaxUsdFeed": "0x5498BB86BC934c8D34FDA08E81D444153d0D06aD",
+    "liquidStaking": "0xc8152841c34fc869824103a0dc0da1a42ea24b2a",
+    "tokenHomes": []
+  },
+  "params": {
+    "timelockDelay": 3600,
+    "adminTransferDelay": 172800,
+    "maxPriceAge": 90000
+  },
+  "contracts": {
+    "CLVAPTimelock": "0x661a6696cbc83f4ceda0b3f1a0177e6b1f35138c",
+    "ContributionRegistry": "0x9a00bcd2614b24bcc0dc3fedadb365f182964103",
+    "StrategyRouter": "0xbe3b1e327ee912a7d91b302057713bb53e2a215e",
+    "CLVAPReceiver": "0x20a73c7fffed2f72e0f07694a79d9c88970b3423",
+    "BurnExecutor": "0x6997f6b1dfae5d5238ceadc3dc80b864fa494ce3",
+    "StakeExecutor": "0x0059788c284f81cebd0f7ced26dc4c9e7b21be60",
+    "TimelockExecutor": "0x08bc50ae634ac8639dbec13999894dfcfbfef702",
+    "TreasuryExecutor": "0x5c8535b202201c1004e3270037696117680dea76"
+  }
+}

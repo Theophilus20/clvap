@@ -82,7 +82,7 @@ const wait = async (h: `0x${string}`) => {
 };
 if (keeper) await wait(await module.write.grantRole([await module.read.KEEPER_ROLE(), keeper]));
 await wait(await module.write.grantRole([await module.read.GUARDIAN_ROLE(), admin]));
-await wait(await module.write.revokeRole([await module.read.GUARDIAN_ROLE(), me]));
+if (admin.toLowerCase() !== me.toLowerCase()) await wait(await module.write.revokeRole([await module.read.GUARDIAN_ROLE(), me]));
 await wait(await module.write.beginDefaultAdminTransfer([admin]));
 console.log(`  Admin transfer to ${admin} started (accept after 2 days via the L1 timelock)`);
 
