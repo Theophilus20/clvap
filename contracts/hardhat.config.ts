@@ -1,4 +1,4 @@
-import type { HardhatUserConfig } from "hardhat/config";
+import { configVariable, type HardhatUserConfig } from "hardhat/config";
 import hardhatToolboxViemPlugin from "@nomicfoundation/hardhat-toolbox-viem";
 
 // Avalanche C-Chain runs every EVM upgrade through Cancun (no blobs) from genesis for our
@@ -9,6 +9,11 @@ const avalancheForks = {
   shanghai: { blockNumber: 0 },
   cancun: { blockNumber: 0 },
 };
+
+// Deployer key for real networks. Store it encrypted with `npx hardhat keystore set DEPLOYER_KEY`
+// (prompted for, never echoed or written in plain text); a DEPLOYER_KEY environment variable also works.
+// Resolved only when a command actually uses one of these networks.
+const deployer = [configVariable("DEPLOYER_KEY")];
 
 const config: HardhatUserConfig = {
   plugins: [hardhatToolboxViemPlugin],
@@ -61,24 +66,31 @@ const config: HardhatUserConfig = {
       chainId: 43114,
       forking: { url: process.env.AVALANCHE_RPC_URL ?? "https://api.avax.network/ext/bc/C/rpc" },
     },
+    // Fuji-fork rehearsal: the same deploy against live Fuji state (no keys, no test AVAX needed).
+    fujiFork: {
+      type: "edr-simulated",
+      chainType: "l1",
+      chainId: 43113,
+      forking: { url: process.env.FUJI_RPC_URL ?? "https://api.avax-test.network/ext/bc/C/rpc" },
+    },
     avalanche: {
       type: "http",
       chainType: "l1",
       url: process.env.AVALANCHE_RPC_URL ?? "https://api.avax.network/ext/bc/C/rpc",
-      accounts: process.env.DEPLOYER_KEY ? [process.env.DEPLOYER_KEY] : [],
+      accounts: deployer,
     },
     // Any EVM L1 (Subnet-EVM): set L1_RPC_URL and deploy the Accrual Module with deploy-l1.ts.
     l1: {
       type: "http",
       chainType: "l1",
       url: process.env.L1_RPC_URL ?? "http://127.0.0.1:9650",
-      accounts: process.env.DEPLOYER_KEY ? [process.env.DEPLOYER_KEY] : [],
+      accounts: deployer,
     },
     fuji: {
       type: "http",
       chainType: "l1",
       url: process.env.FUJI_RPC_URL ?? "https://api.avax-test.network/ext/bc/C/rpc",
-      accounts: process.env.DEPLOYER_KEY ? [process.env.DEPLOYER_KEY] : [],
+      accounts: deployer,
     },
   },
 };

@@ -40,7 +40,7 @@ let multisig = addressEnv("CLVAP_MULTISIG");
 const treasuryEnv = addressEnv("CLVAP_TREASURY"); // validated now, before anything is deployed
 const tokenHomes = (env("AVAX_TOKEN_HOMES", "") ?? "").split(",").map((s) => s.trim()).filter(Boolean).map((a) => parseAddress("AVAX_TOKEN_HOMES entry", a));
 
-console.log(`\nCLVAP C-Chain deployment → ${preset.name}${fork ? " (MAINNET FORK REHEARSAL)" : ""}`);
+console.log(`\nCLVAP C-Chain deployment → ${preset.name}${fork ? ` (${preset.name.toUpperCase()} FORK REHEARSAL)` : ""}`);
 console.log(`Deployer ${deployer.account.address}\n\nPreflight`);
 
 if (fork && !multisig) multisig = "0x000000000000000000000000000000000000c1a9";
@@ -152,7 +152,7 @@ console.log(`\nWrote deployments/${tag}.json and Safe hand-off bundles`);
 if (fork) {
   const { networkHelpers } = conn;
   // Smoke test first, while the Chainlink round is fresh (the hand-off below fast-forwards 2 days).
-  console.log("Rehearsal: smoke test against live mainnet integrations");
+  console.log(`Rehearsal: smoke test against live ${preset.name} integrations`);
   const home = await viem.deployContract("MockNativeTokenHome");
   await networkHelpers.setBalance(home.address, parseEther("1000"));
   const timelockClient = timelock.address;
