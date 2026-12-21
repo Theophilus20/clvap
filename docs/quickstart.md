@@ -19,7 +19,7 @@ npm install
 npm test
 ```
 
-The suite runs 57 tests: unit, end-to-end, adversarial, fuzz and invariant tests, plus a gas test that pins the receiver's worst-case cost at about 907k gas.
+The suite runs 63 tests: unit, end-to-end, adversarial, fuzz and invariant tests, plus a gas test that pins the receiver's worst-case cost at about 907k gas.
 
 ## 2. Run the dashboard
 

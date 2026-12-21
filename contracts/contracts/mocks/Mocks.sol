@@ -130,6 +130,14 @@ contract MockAvaxTokenRemote is ERC20, IERC20TokenTransferrer {
     uint256 public relayerFeesCollected;
 
     function sendAndCall(SendAndCallInput calldata input, uint256 amount) external {
+        // Same input validation as ICTT TokenRemote._validateSendAndCallInput (ava-labs/icm-services).
+        require(input.destinationBlockchainID != bytes32(0), "TokenRemote: zero destination blockchain ID");
+        require(input.destinationTokenTransferrerAddress != address(0), "TokenRemote: zero destination token transferrer address");
+        require(input.recipientContract != address(0), "TokenRemote: zero recipient contract address");
+        require(input.requiredGasLimit > 0, "TokenRemote: zero required gas limit");
+        require(input.recipientGasLimit > 0, "TokenRemote: zero recipient gas limit");
+        require(input.recipientGasLimit < input.requiredGasLimit, "TokenRemote: invalid recipient gas limit");
+        require(input.fallbackRecipient != address(0), "TokenRemote: zero fallback recipient address");
         require(input.primaryFeeTokenAddress == address(this) || input.primaryFee == 0, "fee token");
         _spendAllowance(msg.sender, address(this), amount + input.primaryFee);
         _burn(msg.sender, amount);

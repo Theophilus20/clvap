@@ -19,7 +19,7 @@ npm install
 npm test
 ```
 
-La suite comprend 57 tests : unitaires, de bout en bout, adverses, fuzz et d’invariants, plus un test de gas qui fixe le coût maximal du récepteur à environ 907k de gas.
+La suite comprend 63 tests : unitaires, de bout en bout, adverses, fuzz et d’invariants, plus un test de gas qui fixe le coût maximal du récepteur à environ 907k de gas.
 
 ## 2. Lancer le tableau de bord
 

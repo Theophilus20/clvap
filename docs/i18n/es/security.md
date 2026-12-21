@@ -28,6 +28,7 @@ Una revisión interna en diciembre de 2026 combinó análisis estático, revisi�
 | CLV-14 | Refuerzo del servidor de producción: compresión, caché y respuestas de error | Informativa | Corregido |
 | CLV-15 | Accesibilidad: contraste del texto, anclas de títulos en todas las escrituras, diseño a 320 px | Informativa | Corregido |
 | CLV-16 | En alojamiento serverless, la protección contra repeticiones y el límite de peticiones solo valían dentro de una instancia | Media | Corregido |
+| CLV-17 | Los límites de gas predeterminados del puente hacían fallar cada flush en el puente ICTT real | Media | Corregido |
 
 ## Modelo de amenazas
 

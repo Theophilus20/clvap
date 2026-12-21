@@ -146,7 +146,7 @@ abstract contract Fixture is Test {
             AccrualModule.BridgeParams({
                 receiver: address(receiver),
                 fallbackRecipient: protocolTreasury,
-                requiredGasLimit: 300_000,
+                requiredGasLimit: 2_500_000,
                 recipientGasLimit: 2_000_000,
                 flushThreshold: 50 ether,
                 maxFlushInterval: 1 days,

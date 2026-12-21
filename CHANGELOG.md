@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Bridge gas limits (CLV-17, found on testnet): the deploy defaults gave the receiver call more gas than the whole ICM message, which ICTT rejects, so every flush reverted. Defaults are now 2,500,000 / 2,000,000, the Accrual Module rejects invalid limits when they are set, and the ICTT mock enforces the same rule as the real bridge.
 - Mobile menu: the close button is no longer covered by the open menu; Escape closes it and the page behind it no longer scrolls.
 - Switching language on a phone could make the page wider than the screen (long words in Cyrillic and CJK headlines); text now scales to fit and the page never pans sideways.
 - Content no longer shows through the gap above the floating navigation bar while scrolling.
@@ -20,6 +21,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `scripts/relay.ts` delivers an ICM message yourself through Avalanche's public signature aggregator, without waiting for a relayer, and `scripts/contribute.ts` runs an end-to-end contribution test from an L1 to the C-Chain registry.
 - Every public page is prerendered at build time with its own title, description, canonical URL, Open Graph card and structured data (Organization, WebSite, TechArticle, FAQPage), so search engines and AI assistants can read the site without running JavaScript.
 - `sitemap.xml`, `robots.txt` (search engines and AI crawlers welcome; `/api/` excluded), `llms.txt`, `llms-full.txt` and a Markdown copy of each doc at `/docs/<page>.md`.
 - Branded HTML emails with plain-text versions. The team gets a clear ticket card (security reports flagged, one-click reply); the sender gets an automatic confirmation in their own language with the ticket number, topic and expected response time. The confirmation never repeats the sender's message and is limited to 3 per address per day, so the form cannot be abused to send spam, and it is marked as an auto-reply (RFC 3834).

@@ -175,6 +175,7 @@ contract AccrualModule is AccessControlDefaultAdminRules, Pausable, ReentrancyGu
     error InvalidDelay();
     error AvaxIsNotConvertible();
     error FeeExceedsFlush(uint256 fee, uint256 pending);
+    error InvalidGasLimits(uint64 requiredGasLimit, uint64 recipientGasLimit);
 
     // ─────────────────────────────────────────────────────────────────────────────
     // Construction
@@ -604,6 +605,12 @@ contract AccrualModule is AccessControlDefaultAdminRules, Pausable, ReentrancyGu
 
     function _setBridge(BridgeParams memory b) internal {
         if (b.receiver == address(0) || b.fallbackRecipient == address(0)) revert ZeroAddress();
+        // ICTT's TokenRemote rejects a sendAndCall unless 0 < recipientGasLimit < requiredGasLimit: the
+        // receiver call runs inside the message's gas budget. Reject such params here, at configuration time,
+        // instead of letting every flush revert later (CLV-17).
+        if (b.recipientGasLimit == 0 || b.recipientGasLimit >= b.requiredGasLimit) {
+            revert InvalidGasLimits(b.requiredGasLimit, b.recipientGasLimit);
+        }
         bridge = b;
         emit BridgeParamsSet(b);
     }

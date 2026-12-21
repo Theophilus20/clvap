@@ -7,6 +7,7 @@ import {AccrualModule} from "../contracts/l1/AccrualModule.sol";
 import {BurnExecutor} from "../contracts/cchain/executors/BurnExecutor.sol";
 import {StakeExecutor} from "../contracts/cchain/executors/StakeExecutor.sol";
 import {IStrategyExecutor} from "../contracts/interfaces/ICLVAP.sol";
+import {SendAndCallInput} from "../contracts/interfaces/IICTT.sol";
 
 /// Simulates a chain where SELFDESTRUCT no longer moves value.
 contract BrokenIncineratorBurn is BurnExecutor {
@@ -68,7 +69,7 @@ contract AuditFixesTest is Fixture {
         AccrualModule.BridgeParams memory b = AccrualModule.BridgeParams({
             receiver: address(receiver),
             fallbackRecipient: protocolTreasury,
-            requiredGasLimit: 300_000,
+            requiredGasLimit: 2_500_000,
             recipientGasLimit: 2_000_000,
             flushThreshold: 1_000 ether,
             maxFlushInterval: 1 days,
@@ -95,5 +96,88 @@ contract AuditFixesTest is Fixture {
         vm.expectRevert();
         treasuryEx.setTreasury(address(0));
         vm.stopPrank();
+    }
+}
+
+/// CLV-17 (found on the Fuji/Echo testnet): ICTT's TokenRemote requires 0 < recipientGasLimit < requiredGasLimit.
+/// The shipped defaults (300k message gas, 2M receiver gas) made every flush revert on the real bridge.
+contract GasLimitsTest is Fixture {
+    function _params(uint64 required, uint64 recipient) internal view returns (AccrualModule.BridgeParams memory) {
+        return AccrualModule.BridgeParams({
+            receiver: address(receiver),
+            fallbackRecipient: protocolTreasury,
+            requiredGasLimit: required,
+            recipientGasLimit: recipient,
+            flushThreshold: 50 ether,
+            maxFlushInterval: 1 days,
+            relayerFee: 0
+        });
+    }
+
+    function test_RevertWhen_RecipientGasExceedsMessageGas() public {
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(AccrualModule.InvalidGasLimits.selector, uint64(300_000), uint64(2_000_000)));
+        module.setBridgeParams(_params(300_000, 2_000_000));
+    }
+
+    function test_RevertWhen_RecipientGasEqualsMessageGas() public {
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(AccrualModule.InvalidGasLimits.selector, uint64(2_000_000), uint64(2_000_000)));
+        module.setBridgeParams(_params(2_000_000, 2_000_000));
+    }
+
+    function test_RevertWhen_RecipientGasZero() public {
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(AccrualModule.InvalidGasLimits.selector, uint64(2_500_000), uint64(0)));
+        module.setBridgeParams(_params(2_500_000, 0));
+    }
+
+    function test_RevertWhen_DeployedWithInvalidGasLimits() public {
+        vm.expectRevert(abi.encodeWithSelector(AccrualModule.InvalidGasLimits.selector, uint64(300_000), uint64(2_000_000)));
+        new AccrualModule(
+            AccrualModule.Wiring({
+                avax: address(avax),
+                wrappedNative: address(wgas),
+                teleporter: address(teleporter),
+                cChainBlockchainId: C_CHAIN,
+                cChainTokenHome: address(home),
+                minRateBps: 100,
+                maxRateBps: 2_000,
+                configDelay: 7 days
+            }),
+            admin,
+            l1Treasury,
+            1_000,
+            Allocation.Split({burnBps: 10_000, stakeBps: 0, lockBps: 0, treasuryBps: 0}),
+            0,
+            _params(300_000, 2_000_000)
+        );
+    }
+
+    /// The mock bridge must reject what the real one rejects, or tests pass against settings that fail on-chain.
+    function test_MockRemoteValidatesLikeICTT() public {
+        SendAndCallInput memory input = SendAndCallInput({
+            destinationBlockchainID: C_CHAIN,
+            destinationTokenTransferrerAddress: address(home),
+            recipientContract: address(receiver),
+            recipientPayload: "",
+            requiredGasLimit: 300_000,
+            recipientGasLimit: 2_000_000,
+            multiHopFallback: address(0),
+            fallbackRecipient: protocolTreasury,
+            primaryFeeTokenAddress: address(0),
+            primaryFee: 0,
+            secondaryFee: 0
+        });
+        vm.expectRevert(bytes("TokenRemote: invalid recipient gas limit"));
+        avax.sendAndCall(input, 1 ether);
+    }
+
+    function test_FlushWithValidGasLimitsIsDelivered() public {
+        uint256 converted = _accrueAndConvert(35_000e6);
+        (uint256 amount, bool delivered) = _flushAndRelay();
+        assertTrue(delivered);
+        assertEq(amount, converted);
+        assertEq(registry.stats(HELIX).lifetimeAvax, amount);
     }
 }

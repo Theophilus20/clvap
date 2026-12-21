@@ -201,7 +201,7 @@ if (fork) {
         destinationTokenTransferrerAddress: home.address,
         recipientContract: receiver.address,
         recipientPayload: payload,
-        requiredGasLimit: 300_000n,
+        requiredGasLimit: 2_500_000n,
         recipientGasLimit: 2_000_000n,
         multiHopFallback: "0x0000000000000000000000000000000000000000",
         fallbackRecipient: treasury,

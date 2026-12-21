@@ -28,6 +28,7 @@ An internal review in December 2026 combined static analysis, a manual line-by-l
 | CLV-14 | Production server hardening: compression, caching and error responses | Info | Fixed |
 | CLV-15 | Accessibility: text contrast, heading anchors in every script, layout at 320 px | Info | Fixed |
 | CLV-16 | On serverless hosting, replay protection and rate limits held only within one instance | Medium | Fixed |
+| CLV-17 | Default bridge gas limits made every flush fail on the real ICTT bridge | Medium | Fixed |
 
 ## Threat model
 

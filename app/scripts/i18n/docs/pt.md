@@ -69,7 +69,7 @@ npm install
 npm test
 ```
 
-A suíte roda 57 testes: unitários, ponta a ponta, adversariais, de fuzz e de invariantes, além de um teste de gás que fixa o custo máximo do receptor em cerca de 907k de gás.
+A suíte roda 63 testes: unitários, ponta a ponta, adversariais, de fuzz e de invariantes, além de um teste de gás que fixa o custo máximo do receptor em cerca de 907k de gás.
 
 ## 2. Rodar o painel
 
@@ -391,6 +391,7 @@ Uma revisão interna em dezembro de 2026 combinou análise estática, revisão m
 | CLV-14 | Reforço do servidor de produção: compressão, cache e respostas de erro | Informativa | Corrigido |
 | CLV-15 | Acessibilidade: contraste do texto, âncoras de títulos em todos os alfabetos, layout em 320 px | Informativa | Corrigido |
 | CLV-16 | Em hospedagem serverless, a proteção contra replay e o limite de requisições valiam só dentro de uma instância | Média | Corrigido |
+| CLV-17 | Os limites de gás padrão da ponte faziam todo flush falhar na ponte ICTT real | Média | Corrigido |
 
 ## Modelo de ameaças
 

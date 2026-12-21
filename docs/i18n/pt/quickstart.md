@@ -19,7 +19,7 @@ npm install
 npm test
 ```
 
-A suíte roda 57 testes: unitários, ponta a ponta, adversariais, de fuzz e de invariantes, além de um teste de gás que fixa o custo máximo do receptor em cerca de 907k de gás.
+A suíte roda 63 testes: unitários, ponta a ponta, adversariais, de fuzz e de invariantes, além de um teste de gás que fixa o custo máximo do receptor em cerca de 907k de gás.
 
 ## 2. Rodar o painel
 

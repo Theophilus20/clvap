@@ -218,7 +218,7 @@ contract RelayerFeeTest is Fixture {
         AccrualModule.BridgeParams memory b = AccrualModule.BridgeParams({
             receiver: address(receiver),
             fallbackRecipient: protocolTreasury,
-            requiredGasLimit: 300_000,
+            requiredGasLimit: 2_500_000,
             recipientGasLimit: 2_000_000,
             flushThreshold: 50 ether,
             maxFlushInterval: 1 days,
@@ -240,7 +240,7 @@ contract RelayerFeeTest is Fixture {
         AccrualModule.BridgeParams memory b = AccrualModule.BridgeParams({
             receiver: address(receiver),
             fallbackRecipient: protocolTreasury,
-            requiredGasLimit: 300_000,
+            requiredGasLimit: 2_500_000,
             recipientGasLimit: 2_000_000,
             flushThreshold: 1 ether,
             maxFlushInterval: 1 days,

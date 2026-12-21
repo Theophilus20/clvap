@@ -19,7 +19,7 @@ npm install
 npm test
 ```
 
-La suite ejecuta 57 pruebas: unitarias, de extremo a extremo, adversarias, de fuzz y de invariantes, además de una prueba de gas que fija el coste máximo del receptor en unos 907k de gas.
+La suite ejecuta 63 pruebas: unitarias, de extremo a extremo, adversarias, de fuzz y de invariantes, además de una prueba de gas que fija el coste máximo del receptor en unos 907k de gas.
 
 ## 2. Ejecutar el panel
 

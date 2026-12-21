@@ -188,7 +188,7 @@ writeFileSync(join(DIST, "llms.txt"), `# ${NAME}
 - The CLVAP Receiver on the C-Chain counts the AVAX it actually receives, checks that the sender is registered, and splits the AVAX in one transaction.
 - The Contribution Registry records every contribution; other contracts can read it.
 - Rates must stay within 1–20%, and a change waits 7 days in an on-chain timelock.
-- Status: live on the Fuji testnet. The internal review is complete (16 findings, all fixed); an independent audit comes before mainnet.
+- Status: live on the Fuji testnet. The internal review is complete (17 findings, all fixed); an independent audit comes before mainnet.
 
 ## Docs
 

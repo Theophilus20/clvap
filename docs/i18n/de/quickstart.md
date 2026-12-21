@@ -19,7 +19,7 @@ npm install
 npm test
 ```
 
-Die Suite umfasst 57 Tests: Unit-, End-to-End-, Angriffs-, Fuzz- und Invariantentests sowie einen Gas-Test, der die Worst-Case-Kosten des Receivers auf etwa 907k Gas festschreibt.
+Die Suite umfasst 63 Tests: Unit-, End-to-End-, Angriffs-, Fuzz- und Invariantentests sowie einen Gas-Test, der die Worst-Case-Kosten des Receivers auf etwa 907k Gas festschreibt.
 
 ## 2. Dashboard starten
 

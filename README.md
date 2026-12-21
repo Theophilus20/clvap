@@ -186,7 +186,7 @@ Copy the examples and fill in what you need. Every variable is optional unless m
 
 | Check | Result |
 |---|---|
-| Contract test suite | 57 tests: unit, end-to-end, adversarial, fuzz (256 runs), invariant (6 properties), gas, load |
+| Contract test suite | 63 tests: unit, end-to-end, adversarial, fuzz (256 runs), invariant (6 properties), gas, load |
 | Heavy campaign | 5,000 fuzz runs and 256 × 100-step invariant campaigns, all passing |
 | Mainnet-fork rehearsal | Full production deploy against live C-Chain state: real Chainlink feed, real sAVAX, real blackhole |
 | External integration | `deploy-l1.ts` run as an outside L1 team would, then register → deposit → flush → relay → credited; forged deliveries credited 0 |

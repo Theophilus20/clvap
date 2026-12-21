@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "chainId": "43113",
+  "createdAt": 1797266384047,
+  "meta": {
+    "name": "CLVAP · Fuji: trust the Echo AVAX bridge",
+    "description": "receiver.setTokenHome(NativeTokenHome 0x3C2C…735D, true): accept AVAX delivered by the ICTT home that bridges to Echo."
+  },
+  "transactions": [
+    {
+      "to": "0x20a73c7fffed2f72e0f07694a79d9c88970b3423",
+      "value": "0",
+      "data": "0x476898750000000000000000000000003c2c3793970ab081e8a29ee0bcc9015def25735d0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}

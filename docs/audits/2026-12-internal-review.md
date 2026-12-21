@@ -4,9 +4,9 @@
 |---|---|
 | **Type** | Internal review by the development team. **This is not an independent audit.** |
 | **Version reviewed** | 1.1.0, fixes released in 1.2.0 |
-| **Dates** | 8–9 December 2026 |
+| **Dates** | 8–9 December 2026; CLV-17 found during the Fuji/Echo testnet integration, 14 December 2026 |
 | **Scope** | 18 Solidity files (1,848 lines, excluding mocks), deploy scripts, production server and support API, web app |
-| **Result** | 16 findings: 1 high, 5 medium, 8 low, 2 informational. All fixed, each with a regression test or automated check. |
+| **Result** | 17 findings: 1 high, 6 medium, 8 low, 2 informational. All fixed, each with a regression test or automated check. |
 
 An independent audit by a specialised firm is still required before CLVAP handles meaningful value. This report exists so auditors and integrators can see what was already examined, what changed and how it is tested.
 
@@ -54,6 +54,7 @@ Out of scope: the Avalanche ICM/Teleporter/ICTT contracts, Chainlink, and the li
 | CLV-08 | Support rate limit not enforced under concurrent requests; missing timing data skipped the bot check | Medium | Fixed |
 | CLV-09 | Registry leaderboards exceed public RPC `eth_call` gas limits at about 100 L1s | Medium | Fixed |
 | CLV-16 | On serverless hosting, replay protection and rate limits held only within one instance | Medium | Fixed |
+| CLV-17 | Default bridge gas limits made every flush fail on the real ICTT bridge | Medium | Fixed |
 | CLV-03 | Paused liquid staking bounced whole contributions to the treasury | Low | Fixed |
 | CLV-04 | Interval flushes could be forced when the relayer fee consumed most of the value | Low | Fixed |
 | CLV-06 | Missing zero-address checks on governance setters | Low | Fixed |
@@ -96,6 +97,16 @@ Out of scope: the Avalanche ICM/Teleporter/ICTT contracts, Chainlink, and the li
 **Fix.** The support logic moved into a platform-neutral core used by both the self-hosted server and Vercel functions. Single-use challenges and rate limits use Upstash Redis (`SET … NX PX` and an atomic `INCR` with a window expiry) when configured, falling back to memory only if the store is unreachable. Tickets are delivered by email to an address that exists only in server settings; the file inbox is opt-in. A production deployment without any delivery channel returns an error instead of dropping tickets.
 
 **Test.** An end-to-end harness runs two server instances against a shared store and a fake SMTP server: a challenge issued by one instance is accepted by the other and its replay rejected; 5 tickets per hour hold across instances; each accepted ticket produces exactly one correctly addressed email with header injection neutralised; a store outage falls back without breaking the form; the bundled Vercel functions answer 413, 400 and 502 as designed.
+
+### CLV-17 · Default bridge gas limits made every flush fail · Medium
+
+**Where:** `contracts/l1/AccrualModule.sol` (`_setBridge`), `scripts/deploy-l1.ts`, `scripts/deploy-cchain.ts`, `scripts/deploy-local.ts`
+
+**Description.** Found during the first real cross-chain test, from the Echo test L1 to the Fuji C-Chain. The deploy scripts set `requiredGasLimit` (gas for the whole ICM message on the C-Chain) to 300,000 and `recipientGasLimit` (gas for the call into `CLVAPReceiver`) to 2,000,000. ICTT's `TokenRemote` requires `0 < recipientGasLimit < requiredGasLimit`, because the receiver call runs inside the message's gas budget, so every `flush()` reverted with `TokenRemote: invalid recipient gas limit`. No value was at risk: the accrued AVAX stayed in the module until an admin changed the parameters. The unit and end-to-end tests did not catch it because the ICTT mock skipped this validation.
+
+**Fix.** `_setBridge`, used by the constructor and `setBridgeParams`, now rejects `recipientGasLimit == 0` or `recipientGasLimit >= requiredGasLimit` with `InvalidGasLimits`. The defaults are now 2,500,000 for the message and 2,000,000 for the receiver, which keeps the receiver's measured worst case (about 907k gas) more than 2× inside its limit. `deploy-l1.ts` reads both from `REQUIRED_GAS_LIMIT` and `RECIPIENT_GAS_LIMIT` and checks them in its preflight. The ICTT mock now applies the same input validation as `TokenRemote._validateSendAndCallInput`.
+
+**Test.** `AuditFixes.t.sol::GasLimitsTest`: invalid parameters are rejected by `setBridgeParams` and by the constructor, the mock rejects what the real bridge rejects, and a flush with the new defaults is delivered and credited. Confirmed on testnet: the same flush that failed on Echo succeeded after the parameters were corrected.
 
 ### CLV-03 · Paused liquid staking bounced whole contributions · Low
 

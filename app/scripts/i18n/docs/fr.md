@@ -69,7 +69,7 @@ npm install
 npm test
 ```
 
-La suite comprend 57 tests : unitaires, de bout en bout, adverses, fuzz et d’invariants, plus un test de gas qui fixe le coût maximal du récepteur à environ 907k de gas.
+La suite comprend 63 tests : unitaires, de bout en bout, adverses, fuzz et d’invariants, plus un test de gas qui fixe le coût maximal du récepteur à environ 907k de gas.
 
 ## 2. Lancer le tableau de bord
 
@@ -391,6 +391,7 @@ Une revue interne réalisée en décembre 2026 a combiné analyse statique, revu
 | CLV-14 | Renforcement du serveur de production : compression, cache et réponses d’erreur | Info | Corrigé |
 | CLV-15 | Accessibilité : contraste du texte, ancres de titres dans toutes les écritures, mise en page à 320 px | Info | Corrigé |
 | CLV-16 | En hébergement serverless, la protection anti-rejeu et la limite de requêtes ne valaient que pour une seule instance | Moyenne | Corrigé |
+| CLV-17 | Les limites de gas par défaut du pont faisaient échouer chaque flush sur le vrai pont ICTT | Moyenne | Corrigé |
 
 ## Modèle de menaces
 

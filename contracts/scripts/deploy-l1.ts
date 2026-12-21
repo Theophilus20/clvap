@@ -51,6 +51,7 @@ await checks.hasCode("TeleporterMessenger", teleporter);
 await checks.hasCode("AVAX token remote (ICTT)", avax);
 await checks.hasCode("Wrapped native token", wrapped);
 checks.assert("Accrual rate within global bounds", rate >= 100 && rate <= 2000, `${rate} bps`);
+checks.assert("Receiver gas fits in message gas", BigInt(env("RECIPIENT_GAS_LIMIT", "2000000")!) > 0n && BigInt(env("RECIPIENT_GAS_LIMIT", "2000000")!) < BigInt(env("REQUIRED_GAS_LIMIT", "2500000")!), `${env("RECIPIENT_GAS_LIMIT", "2000000")} < ${env("REQUIRED_GAS_LIMIT", "2500000")}`);
 checks.assert("Allocation sums to 100%", burn + stake + lock + tre === 10000, `${burn}/${stake}/${lock}/${tre}`);
 if (await checks.isContract(admin)) checks.assert("Admin is a contract (timelock)", true, admin);
 else checks.assert(env("ALLOW_EOA_ADMIN") === "1" ? "Admin is an EOA (ALLOW_EOA_ADMIN=1, testing only)" : "Admin is a contract (timelock)", env("ALLOW_EOA_ADMIN") === "1", admin);
@@ -67,8 +68,9 @@ const module = await viem.deployContract("AccrualModule", [
   {
     receiver,
     fallbackRecipient: fallback,
-    requiredGasLimit: 300_000n,
-    recipientGasLimit: 2_000_000n,
+    // ICTT requires recipientGasLimit < requiredGasLimit: the receiver call runs inside the message budget.
+    requiredGasLimit: BigInt(env("REQUIRED_GAS_LIMIT", "2500000")!),
+    recipientGasLimit: BigInt(env("RECIPIENT_GAS_LIMIT", "2000000")!),
     flushThreshold: parseEther(env("FLUSH_THRESHOLD", "250")!),
     maxFlushInterval: Number(env("MAX_FLUSH_INTERVAL", "86400")),
     relayerFee: parseEther(env("RELAYER_FEE", "0")!),

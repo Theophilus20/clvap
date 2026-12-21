@@ -79,7 +79,7 @@ for (const l1 of L1S) {
     {
       receiver: receiver.address,
       fallbackRecipient: admin,
-      requiredGasLimit: 300_000n,
+      requiredGasLimit: 2_500_000n,
       recipientGasLimit: 2_000_000n,
       flushThreshold: parseEther("1"),
       maxFlushInterval: 86400,

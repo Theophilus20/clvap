@@ -28,6 +28,7 @@ Eine interne Prüfung im Dezember 2026 kombinierte statische Analyse, eine manue
 | CLV-14 | Härtung des Produktivservers: Kompression, Caching und Fehlerantworten | Info | Behoben |
 | CLV-15 | Barrierefreiheit: Textkontrast, Überschriften-Anker in jeder Schrift, Layout bei 320 px | Info | Behoben |
 | CLV-16 | Auf Serverless-Hosting galten Replay-Schutz und Rate-Limit nur innerhalb einer Instanz | Mittel | Behoben |
+| CLV-17 | Die Standard-Gaslimits der Bridge ließen jeden Flush an der echten ICTT-Bridge scheitern | Mittel | Behoben |
 
 ## Bedrohungsmodell
 

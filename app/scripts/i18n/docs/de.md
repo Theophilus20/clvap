@@ -69,7 +69,7 @@ npm install
 npm test
 ```
 
-Die Suite umfasst 57 Tests: Unit-, End-to-End-, Angriffs-, Fuzz- und Invariantentests sowie einen Gas-Test, der die Worst-Case-Kosten des Receivers auf etwa 907k Gas festschreibt.
+Die Suite umfasst 63 Tests: Unit-, End-to-End-, Angriffs-, Fuzz- und Invariantentests sowie einen Gas-Test, der die Worst-Case-Kosten des Receivers auf etwa 907k Gas festschreibt.
 
 ## 2. Dashboard starten
 
@@ -391,6 +391,7 @@ Eine interne Prüfung im Dezember 2026 kombinierte statische Analyse, eine manue
 | CLV-14 | Härtung des Produktivservers: Kompression, Caching und Fehlerantworten | Info | Behoben |
 | CLV-15 | Barrierefreiheit: Textkontrast, Überschriften-Anker in jeder Schrift, Layout bei 320 px | Info | Behoben |
 | CLV-16 | Auf Serverless-Hosting galten Replay-Schutz und Rate-Limit nur innerhalb einer Instanz | Mittel | Behoben |
+| CLV-17 | Die Standard-Gaslimits der Bridge ließen jeden Flush an der echten ICTT-Bridge scheitern | Mittel | Behoben |
 
 ## Bedrohungsmodell
 
