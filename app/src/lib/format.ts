@@ -8,6 +8,11 @@ export function fmtAvax(n: number, digits?: number): string {
   const abs = Math.abs(n);
   if (abs >= 1e6) return compactFmt().format(n);
   const d = digits ?? (abs >= 1000 ? 0 : abs >= 10 ? 1 : 2);
+  if (abs > 0 && abs < 1) {
+    // Small amounts (testnet, a new L1) keep two significant digits instead of rounding to 0.
+    const max = Math.min(6, Math.max(d, Math.ceil(-Math.log10(abs)) + 1));
+    return n.toLocaleString(intlLocale(), { minimumFractionDigits: Math.min(d, max), maximumFractionDigits: max });
+  }
   return n.toLocaleString(intlLocale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 

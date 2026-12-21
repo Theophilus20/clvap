@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The site now shows live data from the Fuji testnet by default: the Contribution Registry's totals and configs over RPC, and its contribution history from the Routescan logs API (Fuji's RPC caps log queries at 100 blocks). If the chain can't be reached, the site falls back to the simulation; `?source=simulation` opts out. Small amounts keep two significant digits instead of rounding to 0.
 - Support tickets are emailed privately to the team inbox through [Resend](https://resend.com) from a verified domain (any SMTP server, such as Gmail, also works). The addresses live in server settings only and are never published, so they cannot be scraped. Slack/Discord webhooks remain optional.
 - The ticket file inbox is now opt-in (`SUPPORT_INBOX`) and off by default: it stored personal data on disk and cannot work on serverless hosting.
 - Contact email addresses are no longer shown on the site; the bot-protected support form is the contact channel.

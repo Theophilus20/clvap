@@ -201,7 +201,7 @@ export function Leaderboard() {
         })}
       </div>
       <div className="faint" style={{ fontSize: 12.5, marginTop: 12, display: "flex", gap: 16, flexWrap: "wrap" }}>
-        <span>{t("{n} L1s · {avax} AVAX in window", { n: rows.length, avax: fmtAvax(total, 0) })}</span>
+        <span>{rows.length === 1 ? t("1 L1 · {avax} AVAX in window", { avax: fmtAvax(total, 0) }) : t("{n} L1s · {avax} AVAX in window", { n: rows.length, avax: fmtAvax(total, 0) })}</span>
         <span style={{ marginLeft: "auto" }}>
           {t("Registry view:")} <span className="mono">leaderboard(days, limit)</span>
         </span>

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { buildSimulation, simulateTick } from "./sim";
-import { fetchDeployment, type Deployment } from "./deployment";
+import { fetchDeployment, LOCAL_CHAIN_ID, type Deployment } from "./deployment";
 import { mulberry32 } from "./rng";
 import type { Ecosystem } from "./types";
 
@@ -23,14 +23,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [local, setLocal] = useState<Ecosystem | null>(null);
   const [source, setSourceState] = useState<Source>("simulation");
   const [deployment, setDeployment] = useState<Deployment | null>(null);
-  const [status, setStatus] = useState<DataState["status"]>("ready");
+  const [status, setStatus] = useState<DataState["status"]>("loading"); // until we know which source to show
   const [error, setError] = useState<string>();
   const rand = useRef(mulberry32(Date.now() & 0xffff));
 
+  // Live data is the default when a public deployment is published (?source=simulation opts out);
+  // a local Hardhat deployment is opt-in with ?source=local.
+  const autoLive = useRef(false);
   useEffect(() => {
     fetchDeployment().then((d) => {
       setDeployment(d);
-      if (d && new URLSearchParams(location.search).get("source") === "local") setSourceState("local");
+      if (!d) return setStatus("ready");
+      const q = new URLSearchParams(location.search).get("source");
+      const live = q === "local" || q === "live" || (q !== "simulation" && d.chainId !== LOCAL_CHAIN_ID);
+      if (live) {
+        autoLive.current = q !== "local" && q !== "live";
+        setSourceState("local");
+      } else setStatus("ready");
     });
   }, []);
 
@@ -55,8 +64,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const load = async (first: boolean) => {
       if (first) setStatus("loading");
       try {
-        const { loadLocal } = await import("./live");
-        const e = await loadLocal(deployment);
+        const { loadLive } = await import("./live");
+        const e = await loadLive(deployment);
         if (!cancelled) {
           setLocal(e);
           setStatus("ready");
@@ -64,13 +73,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
       } catch (err) {
         if (!cancelled) {
-          setStatus("error");
           setError(err instanceof Error ? err.message.split("\n")[0] : String(err));
+          // Chosen automatically and the chain can't be reached: show the simulation rather than an empty page.
+          if (first && autoLive.current) {
+            autoLive.current = false;
+            setStatus("ready");
+            setSourceState("simulation");
+          } else setStatus("error");
         }
       }
     };
     load(true);
-    const t = window.setInterval(() => load(false), 5000);
+    const t = window.setInterval(() => load(false), deployment.chainId === LOCAL_CHAIN_ID ? 5000 : 15000);
     return () => {
       cancelled = true;
       clearInterval(t);

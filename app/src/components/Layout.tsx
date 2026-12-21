@@ -145,7 +145,7 @@ function SourceSwitch() {
   return (
     <button className={`badge hide-sm ${source === "local" ? "badge-good" : ""}`} onClick={() => setSource(source === "local" ? "simulation" : "local")} title={t("Toggle simulation / on-chain registry")}>
       {source === "local" ? <Database size={12} /> : <FlaskConical size={12} />}
-      {source === "local" ? (status === "loading" ? t("Connecting…") : status === "error" ? t("Chain offline") : t("Chain {id}", { id: deployment.chainId })) : t("Simulation")}
+      {source === "local" ? (status === "loading" ? t("Connecting…") : status === "error" ? t("Chain offline") : (deployment.network ?? t("Chain {id}", { id: deployment.chainId }))) : t("Simulation")}
     </button>
   );
 }

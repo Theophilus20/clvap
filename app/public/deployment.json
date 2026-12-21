@@ -1,0 +1,27 @@
+{
+  "network": "Avalanche Fuji testnet",
+  "chainId": 43113,
+  "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+  "explorer": "https://testnet.snowtrace.io",
+  "logsApi": "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api",
+  "fromBlock": 62384328,
+  "contracts": {
+    "registry": "0x9a00bcd2614b24bcc0dc3fedadb365f182964103",
+    "receiver": "0x20a73c7fffed2f72e0f07694a79d9c88970b3423",
+    "router": "0xbe3b1e327ee912a7d91b302057713bb53e2a215e",
+    "burnExecutor": "0x6997f6b1dfae5d5238ceadc3dc80b864fa494ce3",
+    "stakeExecutor": "0x0059788c284f81cebd0f7ced26dc4c9e7b21be60",
+    "timelockExecutor": "0x08bc50ae634ac8639dbec13999894dfcfbfef702",
+    "treasuryExecutor": "0x5c8535b202201c1004e3270037696117680dea76",
+    "timelock": "0x661a6696cbc83f4ceda0b3f1a0177e6b1f35138c",
+    "nativeTokenHome": "0x3C2C3793970Ab081e8a29ee0bcc9015Def25735D"
+  },
+  "l1s": [
+    {
+      "name": "Echo",
+      "blockchainId": "0x1278d1be4b987e847be3465940eb5066c4604a7fbd6e086900823597d81af4c1",
+      "module": "0x9a00bcd2614b24bcc0dc3fedadb365f182964103",
+      "avaxRemote": "0xc8152841c34fc869824103a0dc0da1a42ea24b2a"
+    }
+  ]
+}

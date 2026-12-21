@@ -17,9 +17,10 @@ const TYPES: Record<string, string> = {
   ".jpg": "image/jpeg", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
   ".md": "text/markdown; charset=utf-8", ".webmanifest": "application/manifest+json",
 };
-// Content Security Policy: same-origin by default. RPC_ORIGIN lets Live mode reach a chain RPC;
-// Turnstile (optional) needs its script and frame origin.
-const RPC = process.env.RPC_ORIGIN ?? "";
+// Content Security Policy. Live mode reads the published deployment (public/deployment.json: Fuji's RPC and
+// the Routescan logs API); RPC_ORIGIN replaces those origins for another chain. Turnstile (optional) needs its
+// script and frame origin.
+const RPC = process.env.RPC_ORIGIN ?? "https://api.avax-test.network https://api.routescan.io";
 const TURNSTILE = process.env.TURNSTILE_SECRET ? " https://challenges.cloudflare.com" : "";
 const CSP = [
   "default-src 'self'",

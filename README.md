@@ -148,7 +148,7 @@ Copy the examples and fill in what you need. Every variable is optional unless m
 | `SUPPORT_POW_DIFFICULTY` | server | Proof-of-work difficulty in bits (default 17). |
 | `TURNSTILE_SECRET` | server | Server-side Turnstile verification. |
 | `TRUST_PROXY`, `TRUST_PROXY_HOPS` | server | Read the client IP from `X-Forwarded-For` behind *N* trusted proxies. Leave unset when exposed directly. |
-| `RPC_ORIGIN` | server | Origin added to the CSP `connect-src` for Live mode. |
+| `RPC_ORIGIN` | server | Origins allowed in the CSP `connect-src` for Live mode. Defaults to Fuji's RPC and the Routescan logs API, which the published `public/deployment.json` uses. |
 | `HSTS` | server | Set to `1` behind HTTPS to send `Strict-Transport-Security`. |
 | `PORT` | server | Listen port (default 8080). |
 

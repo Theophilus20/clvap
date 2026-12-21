@@ -22,7 +22,7 @@ function compact(n: number) {
 }
 
 export function Overview() {
-  const { eco, source } = useData();
+  const { eco, source, deployment } = useData();
   const t = useT();
   const [range, setRange] = useState<30 | 90 | 365>(90);
   const daily = useMemo(() => aggregateDaily(eco), [eco]);
@@ -66,7 +66,7 @@ export function Overview() {
             <Kpi label={t("30-day growth")} value={`${g30 >= 0 ? "+" : ""}${Math.round(g30 * 100)}%`} foot={t("{n} AVAX in the last 30 days", { n: fmtAvax(d30.avax, 0) })} />
             <div style={{ padding: "26px 26px", display: "grid", alignContent: "space-between", gap: 18 }}>
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>
-                {t("{n} L1s contribute through one shared on-chain registry.", { n: top.filter((r) => r.window > 0).length })} {source === "local" ? t("Read live from your chain.") : t("Shown with fictional L1s in simulation.")}
+                {top.filter((r) => r.window > 0).length === 1 ? t("1 L1 contributes through one shared on-chain registry.") : t("{n} L1s contribute through one shared on-chain registry.", { n: top.filter((r) => r.window > 0).length })} {source === "local" ? (deployment?.network ? t("Read live from the {network}.", { network: deployment.network }) : t("Read live from your chain.")) : t("Shown with fictional L1s in simulation.")}
               </p>
               <Link to="/leaderboard" className="btn btn-secondary btn-sm" style={{ width: "fit-content" }}>
                 <span style={{ width: 18, height: 18, borderRadius: 5, background: "var(--ink)", display: "grid", placeItems: "center" }}><DotIcon size={10} color="var(--invert)" /></span>
