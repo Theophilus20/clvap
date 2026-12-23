@@ -18,7 +18,7 @@
     "forge-std": "github:foundry-rs/forge-std#v1.17.0",
     "hardhat": "^3.24.0",
     "typescript": "~5.8.0",
-    "viem": "^2.30.0"
+    "viem": "^2.58.14"
   },
   "engines": {
     "node": ">=22"
